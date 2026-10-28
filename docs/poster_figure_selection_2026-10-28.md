@@ -92,3 +92,76 @@ half-hour build and the best single panel on the poster.
 Framing that carried the talk and should carry the poster: **this is an exploration, not a
 paper draft.** Put `n` on every panel with a statistic, and say "13 pairs whose holo control
 clears the gate" wherever the three-way numbers appear.
+
+---
+
+# Addendum — a non-NMR poster built on the DeepPBS training/eval arm
+
+Requested 2026-10-28: a spine that does not lead with the NMR pair experiment, using the DeepPBS
+training and evaluation results for both the BioEmu 1 pipeline and the BioEmu2 structures.
+
+## BioEmu2: there is no training or evaluation to show
+
+Checked directly, not inferred:
+
+| layer | state |
+|---|---|
+| Stage 1 sampling | **done** — 100 frames/structure; the 698-`source_chains` sweep was in flight at 2026-10-22 |
+| Diversity measurement | **done** — `analyses/diversity/data/bioemu2_diversity.csv`, figure D1b |
+| fnat gate on raw frames | script exists (`bioemu2/gate_bioemu2.sh`); **no valid saved output** |
+| Stages 4–7 (featurize → train → eval) | **never run.** `CONF_SRC=bioemu2` is plumbed (`run_pilot.sh`, `bioemu2/stage_as_stage3.sh`) but `output/stage3_min_be2/` does not exist, 0 of 547 `stage6_train` run dirs and 0 training configs mention be2/bioemu2, and there is no `id_benchmark_*be2*.json` |
+
+> **Do not print `output/bioemu2/ets1_comparison.csv`.** It reports `bioemu2_complex` median fnat
+> **0.000** at median iRMSD **0.602 Å** — internally inconsistent, and exactly the failure
+> `bioemu2/gate_bioemu2.sh` documents: BioEmu2 imports the whole deposited assembly, so without
+> `extract_one_copy.py` the scorer picks the wrong DNA partner. The header of that script calls the
+> number "arithmetic, not a result." The valid like-for-like comparison (raw BioEmu2 frames vs the
+> post-minimization BioEmu1 pass-rates) has not been produced yet.
+
+So BioEmu2's only poster-legal contribution today is **D1b**, and it should be labelled as a
+structural/diversity comparison, not a DeepPBS result.
+
+## BioEmu 1: what the training and evaluation actually show
+
+| # | figure | path | the one sentence |
+|---|---|---|---|
+| 1 | gate pass-rate | `analysis/figures/F2_passrate_bars.png` | How many sampled frames survive the fnat gate per pilot — pipeline context only, not a result. |
+| 2 | **PWM exemplar** ⭐ | `analyses/struct_pwm/figures/struct_pwm_ets1.png` | What the model actually predicts: crystal target vs baseline vs augmented logos on benchmark entry 3WTY, Δr = +0.06, next to the ensemble render. |
+| 3 | **helps/hurts companion** ⭐ | `analyses/struct_pwm/figures/struct_pwm_posneg_ets1.png` | The same model gains +0.19 on one benchmark entry and loses 0.22 on another; population median Δr = −0.026. |
+| 4 | distribution context | `analyses/struct_pwm/figures/struct_pwm_context.png` | The exemplars are tails, not the typical case — per-entry medians are −0.01 to −0.05 across ETS1/TBP/CSL (n=104 entries each). |
+| 5 | **benchmark effect** ⭐ | `analysis/figures/frozen_vs_relaxed_slope.png` | 22 paired tests (11 pilots × frozen/relaxed): mean ΔPearson spans −0.039 to +0.039, 8 of 22 positive, and **the only one surviving BH-FDR is foxa-relaxed at −0.0364 [−0.0458, −0.027], q = 0.0103 — a loss.** |
+| 6 | **consistency vs accuracy** ⭐ | `analyses/nmr_rmsd/plots/talk/N8_augmentation.png` | Augmentation bought consistency across conformations (SD 0.247→0.202, 10/12 pilots, p=0.034), not accuracy on unseen complexes (+0.014 [0.002, 0.026]). Despite the directory, this figure is the augmentation experiment, not NMR. |
+
+Caveats to print with 5 and 6: the replicates are **unseeded** (F6 — `torch.manual_seed` never called
+in 264/264 runs), so they are a run-to-run variance estimate rather than a paired design; the `tbp`
+point is label-contaminated and the `irf` point rests on 5 training conformers (F7). Both figures
+show those points — say so or drop them.
+
+### The panel this arm is missing
+
+**Does averaging the ensemble beat the single crystal structure?** Never plotted, and the tables
+answer it. From `analyses/conf_vs_crystal_pwm/per_tf_summary.csv`, ensemble-mean PWM vs crystal PWM
+scored against the experimental motif (`tbp` excluded as contaminated, n = 10 pilots):
+
+| pilot | crystal `r_exp` | ensemble `r_exp` | gain |
+|---|---|---|---|
+| lef1 | 0.324 | 0.320 | −0.004 |
+| err | 0.405 | 0.386 | −0.019 |
+| engrailed | 0.916 | 0.895 | −0.020 |
+| egr1 | 0.827 | 0.795 | −0.031 |
+| runx | 0.733 | 0.674 | −0.059 |
+| foxa | 0.850 | 0.740 | −0.110 |
+| ets1 | 0.765 | 0.565 | −0.200 |
+| hsf | 0.708 | 0.508 | −0.201 |
+| csl | 0.924 | 0.683 | −0.241 |
+| nfat | 0.624 | 0.311 | −0.313 |
+
+**The crystal wins in 10 of 10, median −0.084.** That is a clean, honest, defensible result — the
+single bound conformation is hard to beat by averaging — and it belongs next to #6: averaging the
+ensemble loses accuracy, while training on it buys consistency. One grouped bar or slope panel off
+that table.
+
+Related and already computed: per-state agreement with the checkpoint's own crystal prediction
+spans `r_mean` **0.27–0.83** across pilots, and conformation SD (0.234) exceeds seed SD (0.149) at
+a ratio of 1.57 over 701 states — i.e. which conformation you feed DeepPBS matters more than which
+model you trained.
