@@ -35,6 +35,16 @@ pe["family"] = pe.entry.map(emap)
 pe["dP"] = pe.aug_pearsonr - pe.base_pearsonr
 assert pe.family.isna().sum() == 0, "unmapped entries"
 
+# P2/P3 pool benchmark rows across pilot MODELS, so a model whose training labels are
+# contaminated poisons every family bucket it contributes to. Drop those model arms here
+# (structural figures F/I/R keep them — only accuracy is affected).
+_qexcl = sorted(set(pe.pilot.unique()) & QUARANTINED_ACCURACY)
+if _qexcl:
+    pe = pe[~pe.pilot.isin(_qexcl)].copy()
+    print(f"[P] excluded quarantined model arms from accuracy figures: {', '.join(_qexcl)}")
+QNOTE = (f"  Model arms excluded as label-contaminated: {', '.join(_qexcl)}." if _qexcl else "")
+PILOT_N = pe.pilot.nunique()
+
 # ---------------------------------------------------------------------------
 # P1 — pilot -> family table (pilot's OWN crystal family + PDB), pass-rate order
 # ---------------------------------------------------------------------------
@@ -87,8 +97,8 @@ ax.set_xlabel("baseline PWM accuracy  (mean Pearson r, pooled over pilots)")
 ax.set_xlim(0, max(0.85, (base_mean + base_sem).max() + 0.08))
 ax.set_title("Baseline DeepPBS accuracy by motif family")
 fig.text(0.01, -0.04,
-         "Family assigned at the MOTIF level (family_annotation), pooled across all pilot models. "
-         "n = benchmark entries per family. Error bars = SEM.",
+         f"Family assigned at the MOTIF level (family_annotation), pooled across {PILOT_N} pilot models. "
+         f"n = benchmark entries per family. Error bars = SEM.{QNOTE}",
          fontsize=5.6, ha="left", va="top", wrap=True)
 savefig(fig, "P2_baseline_by_family.png")
 plt.close(fig)
@@ -129,9 +139,9 @@ ax.set_title("Augmentation effect on PWM accuracy by motif family")
 xmax = max(d.max() for d in data); xmin = min(d.min() for d in data)
 ax.set_xlim(xmin - 0.02, xmax + 0.09)
 fig.text(0.01, -0.03,
-         "Δ per benchmark entry (aug − base Pearson r), pooled across all pilot models by MOTIF-level "
+         f"Δ per benchmark entry (aug − base Pearson r), pooled across {PILOT_N} pilot models by MOTIF-level "
          "family (family_annotation), NOT per-pilot family.  Dashed rose line = 0 (no effect); markers = "
-         "family median; ‘%+’ = share of entries with Δ>0.  n = entries per family.",
+         f"family median; ‘%+’ = share of entries with Δ>0.  n = entries per family.{QNOTE}",
          fontsize=5.6, ha="left", va="top", wrap=True)
 savefig(fig, "P3_augeffect_by_family.png")
 plt.close(fig)

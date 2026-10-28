@@ -7,15 +7,21 @@ augmentation accuracy (Jiang et al. Biophys J 2026 metric on our pilots).
 """
 import json, glob, os, sys, subprocess, re
 import statistics as st
-sys.path.insert(0, "fnat_gate")
+from pathlib import Path
+
+# Repo root, resolved from this file's location. Was hardcoded to the Endeavour
+# path (/project2/rohs_102/...), so the script only ran on the cluster; and the
+# fnat_gate import below was a bare relative path that silently required the CWD
+# to already be the repo root. analysis/analyses/dna_relax/x.py -> parents[3].
+ROOT = str(Path(__file__).resolve().parents[3])
+os.chdir(ROOT)
+sys.path.insert(0, os.path.join(ROOT, "fnat_gate"))
 import interface_rmsd as ir
 from Bio.PDB import MMCIFParser
-
-ROOT="/project2/rohs_102/shewchuk/TF-conformation"
-os.chdir(ROOT)
 DNA={'DA':'A','DC':'C','DG':'G','DT':'T'}
 PILOTS={"egr1":"1aay","engrailed":"3hdd","ets1":"1k79","foxa":"1vtn","lef1":"2lef",
-        "tbp":"1tgh","csl":"3brg","err":"1lo1","nfat":"1a66","runx":"1hjc","hsf":"5d5u"}
+        "tbp":"1tgh","csl":"3brg","err":"1lo1","nfat":"1a66","runx":"1hjc","hsf":"5d5u",
+        "ndt80":"2euv"}
 CONTACT_CUT, IFACE_CUT, GAP = 4.5, 5.0, 4
 p=MMCIFParser(QUIET=True)
 
