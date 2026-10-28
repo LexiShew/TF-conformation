@@ -299,3 +299,68 @@ The B-series covers **10 pilots and cannot include ndt80**: `analyses/dna_relax/
 `ndt80/` directory, so there is no Curves+ output to decompose. Adding it means running pyCurves on
 ndt80's Stage-3 states first. lef1 is absent for a different reason (no same-family benchmark
 entries), and dux4/irf are present in `pycurves/` but retired.
+
+---
+
+# Addendum 3 — BioEmu2, corrected: it does have Stage 4–7 results
+
+**Addendum 2 and the BioEmu2 section above were wrong**, and the error was one of scope: the
+audit was run against the WSL clone only. Endeavour (`/project2/rohs_102/shewchuk/TF-conformation`)
+is ahead, and carries `analysis/analyses/bioemu2_benchmark/` (2026-10-22/23). Any future audit of
+"does X exist" must check the cluster tree, not the laptop.
+
+## 1 · BioEmu2 went through Stages 4–7, and the answer is null
+
+`bioemu2_benchmark/data/bioemu2_vs_bioemu1_seedpaired.csv` — 9 pilots, 4–5 paired seeds each,
+130-entry benchmark, both sources through identical Stages 4–7 (`CONF_SRC`):
+
+| source | mean ΔPearson | positive |
+|---|---|---|
+| BioEmu 1 (docked + minimized) | −0.0130 | 3 of 9 |
+| BioEmu2 (complex, unminimized) | −0.0169 | 1 of 9 |
+
+The be2−be1 difference is positive in 4 of 9 and **nothing reaches q < 0.1** on the be1, be2 or
+difference tests. Changing the conformation source does not rescue the augmentation effect.
+Figure: `bioemu2_benchmark/figures/B1_source_augmentation_effect.png`.
+
+## 2 · …even though BioEmu2's interfaces are better
+
+Two independent measurements, both on the **one-copy** tree (mandatory — see §4):
+
+- `output/bioemu2/ets1_comparison.csv`, regenerated: ets1 median fnat **0.804** (BioEmu2) vs
+  **0.783** frozen / 0.761 relaxed, CLES 0.68 / 0.76, p = 1.2e-5 / 2.3e-10; median interface RMSD
+  **0.604 Å vs 0.962 Å**.
+- `output/bioemu2/gate_raw_summary.tsv`: **raw, unminimized** BioEmu2 frames clear the 0.5 gate at
+  100% for ets1/egr1/err/lef1/nfat/runx, 99% csl/foxa, 91% engrailed — against BioEmu1's
+  *post-minimization* 19% (LEF1) and 75% (FOXA). Two collapse: **tbp 5%, ndt80 0%**.
+
+**That dissociation is the poster's sharpest point:** markedly better protein–DNA interfaces, and
+DeepPBS accuracy does not move. It points at the shared-label objective, not the structures.
+
+## 3 · New — DNA shape of the sampled duplexes ⭐
+
+`analysis/analyses/dna_relax/scripts/bioemu2_dna_shape.py`, 11 pilots × 100 frames →
+`data/bioemu2_dna_shape_perstate.csv`, figure `figures/BE1_bioemu2_dna_shape.png`.
+
+The pipeline Kabsch-docks every frame onto the crystal duplex, so its DNA *is* the crystal's by
+construction. BioEmu2 generates the duplex, so its geometry is a prediction — and it is a good one:
+
+- **Bend vs the crystal: Spearman ρ = 0.99 (n = 11), median |error| 2.3°, within 3° on 8 of 11** —
+  including TBP's extreme kink (108.2° vs 110.1°) and LEF1's HMG-box bend (87.3° vs 85.5°).
+  Misses: csl −10.1°, engrailed +6.9°, ndt80 −5.3°.
+- **Bend IQR is wider than the restrained pipeline arm in 9 of 11** (median 2.70° vs 0.84°) — it
+  samples a DNA flexibility stages 1–3 have to impose with a soft tether.
+
+This is the DNA-shape panel the poster was missing, and unlike everything in `mechanism/` it needs
+no augmentation effect, so no training-side finding touches it.
+
+## 4 · Method notes that matter
+
+- **Only frame-independent descriptors are computed** (bend, max adjacent P-P, per-bp C1'–C1').
+  BioEmu2 frames are never superposed onto the crystal, so DNA-backbone RMSD vs a reference and
+  per-residue P displacement — which `batch_dna_shape_v2.py` does report for the pipeline arms —
+  are meaningless here. That is the same error that produced the retracted `fnat median 0.000`.
+- **The base-pair register must be detected per frame.** `extract_one_copy.py` keeps whichever
+  deposited copy is intact, so 1K79 yields 52 frames on chains (F,C,D) and 48 on (E,A,B).
+  Detecting once from frame 1 silently returned NaN for 48 of 100 — it cost a run here.
+- **hsf has no BioEmu2 ensemble** (10 of 11 pilots sampled plus ndt80); the sweep left it pending.
