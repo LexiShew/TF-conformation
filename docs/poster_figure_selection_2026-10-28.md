@@ -41,9 +41,12 @@ training-side review findings (F6, F7) reach them.
   FOXA 5.62→2.47, engrailed 2.71→1.43). Answers "why not AlphaFold3?" in one panel. Caveat to
   print: BioEmu2 frames are restricted to one protein chain, HSF2 pending.
 - **AF3 vs ensemble DNA flexibility** (`analysis/analyses/dna_relax/figures/af3_vs_ensemble_mgwfl.png`).
-  Median 4.60× (frozen) / 4.88× (relaxed) more minor-groove fluctuation over 12 pilots,
-  paired t p=2.9e-3 / 2.2e-4 — re-confirmed exactly in v5. Say **median**, not "every pilot":
-  the frozen ratio is 0.89–12.33× and below 1 for ets1 and TBP.
+  **Recomputed 2026-10-28 from the committed table (11 pilots, dux4 already out):
+  median per-pilot ratio 5.68× frozen (above 1 in 9 of 11, paired t p=0.0073) and 5.47× relaxed
+  (11 of 11, p=0.0005); AF3's own MGW-FL spans 0.09–0.24 Å.** v5's "4.60× / 4.88×, p=2.9e-3 /
+  2.2e-4" is a *ratio of medians* over a 12-pilot set that still included the retired dux4 — not
+  the per-pilot median the figure draws. Say **median**, not "every pilot": the frozen ratio runs
+  0.89–12.33× and is below 1 for ets1 and TBP.
 - **N5 — apo–holo separation** (`plots/talk/N5_gate.png`) if you need to justify the pair set:
   14 of 16 pairs separate their own states by more than the bundles' internal spread.
 
@@ -129,7 +132,7 @@ structural/diversity comparison, not a DeepPBS result.
 | 2 | **PWM exemplar** ⭐ | `analyses/struct_pwm/figures/struct_pwm_ets1.png` | What the model actually predicts: crystal target vs baseline vs augmented logos on benchmark entry 3WTY, Δr = +0.06, next to the ensemble render. |
 | 3 | **helps/hurts companion** ⭐ | `analyses/struct_pwm/figures/struct_pwm_posneg_ets1.png` | The same model gains +0.19 on one benchmark entry and loses 0.22 on another; population median Δr = −0.026. |
 | 4 | distribution context | `analyses/struct_pwm/figures/struct_pwm_context.png` | The exemplars are tails, not the typical case — per-entry medians are −0.01 to −0.05 across ETS1/TBP/CSL (n=104 entries each). |
-| 5 | **benchmark effect** ⭐ | `analysis/figures/frozen_vs_relaxed_slope.png` | 22 paired tests (11 pilots × frozen/relaxed): mean ΔPearson spans −0.039 to +0.039, 8 of 22 positive, and **the only one surviving BH-FDR is foxa-relaxed at −0.0364 [−0.0458, −0.027], q = 0.0103 — a loss.** |
+| 5 | **benchmark effect** ⭐ | `analysis/figures/frozen_vs_relaxed_slope.png` | **23 paired tests (12 pilots × frozen/relaxed, regenerated 2026-10-28):** mean ΔPearson spans −0.039 to +0.039, 9 of 23 positive, and **the only one surviving BH-FDR is foxa-relaxed at −0.0364 [−0.0426, −0.0311], q = 0.0099 — a loss.** ndt80 enters at +0.0057 (frozen only, n=5, q=0.99). |
 | 6 | **consistency vs accuracy** ⭐ | `analyses/nmr_rmsd/plots/talk/N8_augmentation.png` | Augmentation bought consistency across conformations (SD 0.247→0.202, 10/12 pilots, p=0.034), not accuracy on unseen complexes (+0.014 [0.002, 0.026]). Despite the directory, this figure is the augmentation experiment, not NMR. |
 
 Caveats to print with 5 and 6: the replicates are **unseeded** (F6 — `torch.manual_seed` never called
@@ -165,3 +168,63 @@ Related and already computed: per-state agreement with the checkpoint's own crys
 spans `r_mean` **0.27–0.83** across pilots, and conformation SD (0.234) exceeds seed SD (0.149) at
 a ratio of 1.57 over 701 states — i.e. which conformation you feed DeepPBS matters more than which
 model you trained.
+
+---
+
+# Regeneration record — 2026-10-28
+
+Every table and figure in the DeepPBS-eval and DNA-shape arms was rebuilt from pipeline output
+as it stands today (commit `2c2b369`). What changed, and what it means for the poster.
+
+## Three defects found and fixed in the analysis layer
+
+1. **`RETIRED` was declared but never applied.** `fig_common.RETIRED = {"dux4","irf"}` existed but
+   was referenced nowhere, so `discover_pilots()` returned retired pilots and every regenerated
+   table silently re-admitted them. `discover_pilots()` now filters it (`include_retired=True`
+   restores the old behaviour for provenance work).
+2. **No quarantine mechanism for accuracy figures.** P2/P3 pool benchmark rows across pilot
+   *models*, so the label-contaminated tbp arm poisoned every family bucket it touched. Added
+   `fig_common.QUARANTINED_ACCURACY = {"tbp"}`; `make_P` now drops those arms and states it in the
+   caption. Structural figures (F/I/R) keep tbp — only its PWM/accuracy numbers are bad.
+3. **`augmentation_paired_stats.csv`, `frozen_vs_relaxed_grid.csv` and
+   `frozen_vs_relaxed_slope.png` had no committed generator.** They were ad-hoc output and could
+   not be refreshed when a pilot was added. `analysis/analyses/conformation/make_paired_stats.py`
+   now builds all three from the stage-7 eval JSONs; it reproduces the previous numbers exactly
+   on the 11 pilots they covered, which is how it was validated.
+
+Also: `interface_mgwfl.py` had the Endeavour path hardcoded (`/project2/rohs_102/...`) plus a bare
+relative `fnat_gate` import, so it only ran on the cluster. Both fixed; it now runs from any
+checkout, and ndt80 is in its pilot dict.
+
+## What the refresh changed
+
+| quantity | was | is |
+|---|---|---|
+| canonical tables | 11 pilots | **12** — ndt80 in, dux4/irf out |
+| paired benchmark tests | 22 over 11 pilots | **23 over 12**; 9 positive; foxa-relaxed still the only BH survivor (−0.0364 [−0.0426, −0.0311], q = 0.0099) |
+| ndt80 benchmark effect | absent | **+0.0057** (frozen only, n=5, q=0.99) |
+| DNA shape coverage | 11 TFs incl. retired dux4 | **12 TFs**, hsf and ndt80 computed for the first time |
+| AF3 vs ensemble MGW-FL | 4.60× / 4.88×, p=2.9e-3 / 2.2e-4 | **5.68× / 5.47×, p=0.0073 / 0.0005** (per-pilot median over 11; the old pair was a ratio-of-medians including dux4) |
+
+**The one that changes a poster claim: P3.** With the corrected family map, 11 clean pilot models
+and tbp quarantined, the August headline does not survive. ETS falls from **+0.042 to +0.0013**
+(50.9% positive, n=110) — it is no longer a standout. The current positives are TBP/β-saddle
++0.0217 (63.6%, n=11), HSF +0.0155, CSL/RBPJ +0.0102, Forkhead +0.0096, and the overall picture
+is a spread centred near zero. Do not put the ETS family claim on the poster in any form.
+
+## Not refreshed, and why
+
+- **`iface_mgwfl_vs_accuracy.csv`** — the script runs locally now, but its AF3 arm needs
+  `af3/af3_dna/<tf>_<pdb>/*_legacy.json`, which is not in this clone (only 10 `.inp` files are).
+  A local re-run produced an empty `iface_mgwfl_af3` column, so the committed table was restored
+  unchanged. Regenerate where the AF3 pyCurves output lives. ndt80 also returns `n_iface=0` there
+  and needs checking.
+- **The DNA-shape summary figures** — `crystal_vs_ensemble_mgw.png`, `mgw_fl_all12_panels.png`,
+  `mgwfl_spectrum_by_tf.png`, `shape_fidelity_matrix.png`, `engrailed_mgwfl_exemplar.png` have
+  **no generator anywhere in the repo**. They cannot be refreshed, so they still show the August
+  pilot set. The v5 manifest leans on two of them.
+- **`perseed_perentry.csv`** — also has no committed generator, and its `selffam` column is not
+  reproducible from `fig_common.family_of` (csl, nfat and hsf disagree). It is current for 11
+  pilots; adding ndt80 means re-deriving that mapping first. The mechanism arm downstream of it
+  was left alone, since its headline is already withdrawn.
+- **struct_pwm logo figures** — need `logomaker` plus model inference, not available here.
