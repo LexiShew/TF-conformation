@@ -228,3 +228,74 @@ is a spread centred near zero. Do not put the ETS family claim on the poster in 
   pilots; adding ndt80 means re-deriving that mapping first. The mechanism arm downstream of it
   was left alone, since its headline is already withdrawn.
 - **struct_pwm logo figures** — need `logomaker` plus model inference, not available here.
+
+---
+
+# Addendum 2 — DNA shape in `analyses/mechanism/`
+
+Surveyed on request. The mechanism theme holds three generations of DNA-shape work, and the
+newest (the **B-series**, 2026-10-21) is the part worth showing. Numbers below were read from
+`mechanism/data/`, not from FINDINGS.md.
+
+## The two panels that stand on their own
+
+B1 and B2 are **purely structural** — they describe how the DNA in our ensembles moves and never
+touch the augmentation effect. No training is involved, so F6 (unseeded runs), F13 (multiplicity)
+and the tbp label quarantine do not reach them. That makes them the most defensible DNA-shape
+figures in the repo.
+
+| figure | path | the one sentence |
+|---|---|---|
+| **B1** ⭐ | `mechanism/figures/B1_bend_decomposition.png` | Duplex bend fluctuation is carried by **tilt and roll, not twist**: holding two of three local degrees of freedom at their per-step mean, tilt alone reconstructs a median 6.4° of bend IQR and roll alone 7.4°, while twist alone gives **0.63° — under 1° in 8 of 10 pilots** (only TBP reaches 2.8°), about 4.7% of the full signal. |
+| **B2** ⭐ | `mechanism/figures/B2_bend_localization.png` | That fluctuation is **centrally weighted**: median per-step roll IQR is 3.6° mid-duplex against 2.1° at the termini (1.7× for roll, 1.6× for tilt), across 10 pilots. |
+
+Together they are a clean two-panel story — *where* in the duplex the motion is, and *which*
+base-pair-step degree of freedom carries it — that needs no model and no benchmark.
+
+## B3 is a resolution, not a retraction
+
+`mechanism/figures/B3_bend_reconstruction.png` is the panel that interrogates the withdrawn August
+axis, and the answer is sharper than "we stopped claiming it":
+
+- The August axis (`bend_uu`, the **terminal axis-vector angle**) does reproduce its correlation
+  with the own-family effect: **ρ = −0.72, p = 0.019, n = 10.**
+- Rebuilt from local base-pair steps: complete accumulation of every step gives **ρ = +0.07
+  (p = 0.855)**, but end-to-end frame orientation gives **ρ = −0.62 (p = 0.054)**.
+- And `bend_uu` is a summary of the **orientation** reconstruction (ρ = +0.85, p = 0.0004), not of
+  the complete accumulation (ρ = +0.27, p = 0.39).
+
+Read with B2, that says the August axis was measuring **end-to-end framing of the duplex — which
+is dominated by the termini, the quietest part of the molecule** — rather than how much the DNA
+actually flexes. That is a real methodological finding and a much better slide than a withdrawal.
+Caveats to print: n = 10, p-values uncorrected across the reconstruction axes, and the effect side
+inherits the tbp and irf problems.
+
+## The three-axis comparison, if you want the correlation story at all
+
+`mechanism/figures/M4_dnaflex_vs_effect.png` is the best-captioned version (both DNA arms, and its
+own footnote already says "one correlation at n = 11 is a lead, not an established result"):
+interface MGW-FL ρ = −0.16 frozen / −0.37 relaxed (both n.s.), ensemble bend IQR −0.53 / **−0.76
+[−0.96, −0.28]**, crystal static bend +0.04 / −0.07 (flat). Prefer it to **M9**, which shows the
+frozen arm only, and do not show either without B3 beside it.
+
+Worth one line because it is genuinely surprising: **the lab's own MGW-fluctuation metric does not
+correlate with the effect** (ρ = −0.09 whole-duplex, −0.16 interface, both n.s.) while the global
+bend axis does — the two "fluctuation" measures dissociate at this per-TF resolution.
+
+A solid independent negative, from the earlier generation: **the static induced-fit index fails.**
+Crystal DNA deformation does not predict the augmentation effect, and a median split on it puts
+ETS1 and TBP in the *same* group — the very pair the hypothesis uses to separate the regimes
+(Welch p = 0.085, in the direction opposite to the prediction).
+
+## Do not show
+
+`M4b_bend_iqr_labeled.png` and `M6_static_vs_dynamic.png` — both plot the bend-IQR correlation
+without the B3 context, so they assert exactly what B3 qualifies. `M8_mgwfl_companion.png` is the
+n.s. MGW-FL axis on its own.
+
+## Gap
+
+The B-series covers **10 pilots and cannot include ndt80**: `analyses/dna_relax/pycurves/` has no
+`ndt80/` directory, so there is no Curves+ output to decompose. Adding it means running pyCurves on
+ndt80's Stage-3 states first. lef1 is absent for a different reason (no same-family benchmark
+entries), and dux4/irf are present in `pycurves/` but retired.
