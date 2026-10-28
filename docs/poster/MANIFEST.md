@@ -1,6 +1,6 @@
 # Poster figure candidates
 
-Extracted from git ref `HEAD` (`d6053d6`) by `docs/poster/collect_figures.py`.
+Extracted from git ref `HEAD` (`402f3a5`) by `docs/poster/collect_figures.py`.
 
 Figures come from the git ref, NOT the working tree: on 2026-10-28 the working
 tree was found holding the pre-regeneration (2026-08-27) renders of the F/I/R/P/M
@@ -17,10 +17,18 @@ Status key:
 
 ## 1. The need for the pipeline, and the diversity of structures (AF3 and docked BioEmu)
 
+### `D1a_diversity_af3_vs_bioemu1.png` — **USE**
+
+Two-arm version of D1b: AF3 vs BioEmu 1 only, same quantity, axis, ordering, colours and 13 A clip,
+so the two can be read side by side (show this first, then D1b to introduce BioEmu2). The point of
+the panel is the order-of-magnitude gap: AF3 per-pilot median pairwise Ca-RMSD 0.10-0.93 A against
+BioEmu 1's 1.50-5.95 A. Note n is 10 for AF3 against ~88-100 for BioEmu, printed under every arm --
+medians are comparable, tails are not. Generator: plot_diversity_bioemu2.py --arms af3,bioemu.
+
 ### `D1b_diversity_bioemu2.png` — **USE**
 
-Current diversity figure: BioEmu2 ensembles alongside the BioEmu1 pipeline. Supersedes
-D1_diversity.png.
+Three-arm diversity figure: BioEmu2 ensembles alongside AF3 and the BioEmu1 pipeline. Supersedes
+D1_diversity.png. HSF has no BioEmu2 ensemble yet and is marked as missing rather than dropped.
 
 ### `af3_vs_ensemble_mgwfl.png` — **USE WITH CAVEAT**
 

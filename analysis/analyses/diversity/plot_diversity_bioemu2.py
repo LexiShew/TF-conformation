@@ -38,6 +38,7 @@ login node.
 """
 import argparse
 import os
+import textwrap
 import sys
 
 import numpy as np
@@ -103,6 +104,8 @@ def main():
     ap.add_argument("--out", default=None, help="output PNG filename (default: per arm set)")
     ap.add_argument("--ymax", type=float, default=13.0,
                     help="violin clip / y-limit in Angstrom; held equal across figures (default 13)")
+    ap.add_argument("--font-scale", type=float, default=1.0, dest="font_scale",
+                    help="multiply every font size (default 1.0; use ~1.35 for poster printing)")
     a = ap.parse_args()
 
     sel = tuple(s.strip() for s in a.arms.split(",") if s.strip())
@@ -134,8 +137,15 @@ def main():
     half = 0.085
     YMAX = a.ymax
 
+    # every font size in one place, scaled together so relative hierarchy holds
+    k = a.font_scale
+    FS = {"title": 11.5 * k, "ylab": 10.0 * k, "xtick": 9.0 * k, "ytick": 9.0 * k,
+          "median": 6.2 * k, "n": 5.4 * k, "nlabel": 5.6 * k, "missing": 5.6 * k,
+          "legend": 8.5 * k, "note": 7.0 * k}
+
     missing = []
     for i, pilot in enumerate(ORDER):
+        labels = []
         for src, col, _lab in ARMS:
             vals = pw[(pw.pilot == pilot) & (pw.source == src)]["pairwise_ca_rmsd"].values
             x = xpos[i] + offs[src]
@@ -143,7 +153,7 @@ def main():
                 if src == "bioemu2":
                     missing.append(pilot)
                     ax.text(x, 0.22, "no\nensemble", ha="center", va="bottom",
-                            fontsize=5.6, color="#8A8A8A", style="italic")
+                            fontsize=FS["missing"], color="#8A8A8A", style="italic")
                 continue
             parts = ax.violinplot([np.clip(vals, None, YMAX)], positions=[x],
                                   widths=vwidth, showextrema=False)
@@ -154,22 +164,34 @@ def main():
                 b.set_alpha(0.5)
             m = med.get((pilot, src), float(np.median(vals)))
             ax.plot([x - half, x + half], [m, m], color="black", lw=1.3, zorder=5)
-            ax.text(x, m + 0.12, f"{m:.2f}", ha="center", va="bottom",
-                    fontsize=6.2, color=col, zorder=6, fontweight="bold")
+            labels.append([x, m, f"{m:.2f}", col])
             n = nmap.get((pilot, src))
             if n:
                 ax.text(x, -0.62, f"{n}", ha="center", va="top",
-                        fontsize=5.4, color=col)
+                        fontsize=FS["n"], color=col)
+
+        # Neighbouring arms can share a median (ETS1: 1.62 vs 1.67), which at poster
+        # font sizes overlaps into an unreadable smear. Nudge the higher label up
+        # until the pair clears; purely cosmetic, the tick marks keep the true value.
+        gap = 0.085 * YMAX * a.font_scale
+        labels.sort(key=lambda t: t[1])
+        for j in range(1, len(labels)):
+            if labels[j][1] - labels[j - 1][1] < gap:
+                labels[j][1] = labels[j - 1][1] + gap
+        for lx, ly, txt, lcol in labels:
+            ax.text(lx, ly + 0.12, txt, ha="center", va="bottom",
+                    fontsize=FS["median"], color=lcol, zorder=6, fontweight="bold")
 
     ax.set_xticks(xpos)
-    ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=9)
-    ax.set_ylabel(r"within-ensemble pairwise C$\alpha$-RMSD ($\AA$)", fontsize=10)
+    ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=FS["xtick"])
+    ax.tick_params(axis="y", labelsize=FS["ytick"])
+    ax.set_ylabel(r"within-ensemble pairwise C$\alpha$-RMSD ($\AA$)", fontsize=FS["ylab"])
     ax.set_ylim(-1.5, YMAX)
     ax.set_xlim(-0.6, len(ORDER) - 0.4)
     ax.axhline(0, color="#CCCCCC", lw=0.6, zorder=0)
-    ax.text(-0.55, -0.62, "n =", ha="right", va="top", fontsize=5.6, color="#555555")
+    ax.text(-0.55, -0.62, "n =", ha="right", va="top", fontsize=FS["nlabel"], color="#555555")
     ax.set_title(TITLES.get(key, "Conformational diversity of protein-DNA ensembles"),
-                 fontsize=11.5, pad=12)
+                 fontsize=FS["title"], pad=12)
     ax.grid(axis="y", color="#E8E8E8", lw=0.6, zorder=0)
     ax.set_axisbelow(True)
     for s in ("top", "right"):
@@ -177,7 +199,7 @@ def main():
 
     handles = [mpatches.Patch(facecolor=c, edgecolor="black", lw=0.5,
                               alpha=0.5, label=lab) for _s, c, lab in ARMS]
-    ax.legend(handles=handles, loc="upper right", fontsize=8.5, frameon=False)
+    ax.legend(handles=handles, loc="upper right", fontsize=FS["legend"], frameon=False)
 
     note = ("Pilots ordered by fnat pass-rate (repo convention). Median marked; "
             r"violins clipped at %.0f $\AA$." % YMAX)
@@ -186,9 +208,11 @@ def main():
                  "assembly can hold two copies).")
     if missing:
         note += "  BioEmu2 pending: " + ", ".join(LABELS[p] for p in missing) + "."
-    fig.text(0.012, 0.012, note, fontsize=7.0, color="#444444")
+    # at larger font scales a single-line note overruns the canvas width
+    wrapped = textwrap.fill(note, max(60, int(150 / a.font_scale)))
+    fig.text(0.012, 0.012, wrapped, fontsize=FS["note"], color="#444444", va="bottom")
 
-    fig.tight_layout(rect=[0, 0.035, 1, 1])
+    fig.tight_layout(rect=[0, 0.035 + 0.022 * (a.font_scale - 1.0) * 2, 1, 1])
     os.makedirs(FIGS, exist_ok=True)
     out = os.path.join(FIGS, outname)
     fig.savefig(out, dpi=200)
