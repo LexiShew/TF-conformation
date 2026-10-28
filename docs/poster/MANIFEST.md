@@ -1,0 +1,354 @@
+# Poster figure candidates
+
+Extracted from git ref `HEAD` (`d6053d6`) by `docs/poster/collect_figures.py`.
+
+Figures come from the git ref, NOT the working tree: on 2026-10-28 the working
+tree was found holding the pre-regeneration (2026-08-27) renders of the F/I/R/P/M
+suite while HEAD held the refreshed ones from `2c2b369`.
+
+Status key:
+
+| badge | meaning |
+|---|---|
+| USE | regenerated on current data; the stated claim stands |
+| USE WITH CAVEAT | usable, but the note must travel with the figure |
+| NOT REPRODUCIBLE | no committed generator; cannot be regenerated as it stands |
+| SUPERSEDED | kept in `_superseded/` only so you can see what it used to say |
+
+## 1. The need for the pipeline, and the diversity of structures (AF3 and docked BioEmu)
+
+### `D1b_diversity_bioemu2.png` — **USE**
+
+Current diversity figure: BioEmu2 ensembles alongside the BioEmu1 pipeline. Supersedes
+D1_diversity.png.
+
+### `af3_vs_ensemble_mgwfl.png` — **USE WITH CAVEAT**
+
+AF3 gives one near-rigid duplex -- the core motivation for sampling. RENDER IS STALE (2026-08-26).
+Numbers were recomputed 2026-10-28 from af3_vs_ensemble_mgwfl.csv: per-pilot median ratio 5.68x
+frozen (>1 in 9/11, paired t p=0.0073) and 5.47x relaxed (11/11, p=0.0005); AF3's own MGW-FL spans
+0.09-0.24 A. Do NOT quote the 4.60x/4.88x in presentation_structure_v5 -- that is a ratio-of-medians
+over a 12-pilot set still containing the retired dux4. Re-render before use.
+
+### `ensembles_montage.png` — **USE WITH CAVEAT**
+
+All-pilot AF3-vs-BioEmu montage (2026-08-10). Predates the ndt80 addition and the dux4/irf
+retirement.
+
+### `ets1_af3.png` — **USE**
+
+ETS1 (1K79) AF3 prediction, house render style.
+
+### `ets1_bioemu.png` — **USE**
+
+ETS1 (1K79) docked BioEmu1 ensemble.
+
+### `egr1_af3.png` — **USE**
+
+EGR1 (1AAY) AF3 prediction.
+
+### `egr1_bioemu.png` — **USE**
+
+EGR1 (1AAY) docked BioEmu1 ensemble.
+
+### `csl_af3.png` — **USE**
+
+CSL/RBPJ (3BRG) AF3 prediction.
+
+### `csl_bioemu.png` — **USE**
+
+CSL/RBPJ (3BRG) docked BioEmu1 ensemble.
+
+### `lef1_af3.png` — **USE**
+
+LEF1 (2LEF) AF3 -- an 85 deg bender, good contrast case.
+
+### `lef1_bioemu.png` — **USE**
+
+LEF1 (2LEF) docked BioEmu1 ensemble.
+
+### `tbp_af3.png` — **USE WITH CAVEAT**
+
+TBP (1TGH) AF3. Structural renders of tbp are fine; only its PWM/accuracy rows are quarantined.
+
+### `tbp_bioemu.png` — **USE WITH CAVEAT**
+
+TBP (1TGH) docked BioEmu1 ensemble. Same note as tbp_af3.
+
+## 2. Pipeline details, including relaxed vs frozen DNA
+
+### `R1_ca_rmsd_stages.png` — **USE**
+
+Ca-RMSD through the dock -> minimize stages. Regenerated 2026-10-28 (2c2b369), 12 pilots.
+
+### `R2_per_residue_profiles.png` — **USE**
+
+Per-residue displacement profiles across stages. Regenerated 2026-10-28.
+
+### `R3_minimization_delta.png` — **USE**
+
+What energy minimization actually moves. Regenerated 2026-10-28.
+
+### `frozen_vs_relaxed_slope.png` — **USE**
+
+THE frozen-vs-relaxed DNA panel and the benchmark headline in one: 23 paired tests over 12 pilots, 9
+positive, and the only test surviving BH-FDR is foxa-relaxed at -0.0364 [-0.0426,-0.0311], q=0.0099
+-- a LOSS. Title it as the negative result it is. Generator: make_paired_stats.py (new, 2026-10-28).
+
+### `I3_stage2_to_stage3.png` — **USE WITH CAVEAT**
+
+Stage-2 -> Stage-3 interface change. Render is 2026-07-10 and predates the current pilot roster.
+
+### `S2_stage_progression_ets1.png` — **USE WITH CAVEAT**
+
+ETS1 stage-by-stage structural progression (2026-07-09 render). Illustrative; roster-independent.
+
+### `F5_align_dna_displacement.png` — **USE WITH CAVEAT**
+
+DNA displacement under the alignment step (2026-08-10). Predates the current roster.
+
+## 3. Fidelity of the interface (fnat)
+
+### `F1_fnat_distributions.png` — **USE**
+
+Per-pilot fnat distributions. Regenerated 2026-10-28, 12 pilots.
+
+### `F2_passrate_bars.png` — **USE**
+
+Fraction of states clearing the fnat gate, per pilot. Regenerated 2026-10-28.
+
+### `F3_fnat_vs_iRMSD.png` — **USE**
+
+fnat against interface RMSD. Regenerated 2026-10-28.
+
+### `F4_interface_size.png` — **USE**
+
+Interface contact counts. Regenerated 2026-10-28.
+
+### `I1_iRMSD_distributions.png` — **USE**
+
+Interface-RMSD distributions. Regenerated 2026-10-28.
+
+### `I2_iRMSD_seg.png` — **USE**
+
+Interface RMSD split by segment. Regenerated 2026-10-28.
+
+### `I4_interface_geometry.png` — **USE**
+
+Interface geometry summary. Regenerated 2026-10-28.
+
+### `S1_bestworst_ets1.png` — **USE WITH CAVEAT**
+
+Best/worst scoring ETS1 states (2026-07-09 render).
+
+### `S1_bestworst_lef1.png` — **USE WITH CAVEAT**
+
+Best/worst scoring LEF1 states (2026-07-09 render).
+
+## 4. DeepPBS training and evaluation (BioEmu1 pipeline)
+
+### `P1_family_table.png` — **USE**
+
+Pilot-to-benchmark-family roster. Regenerated 2026-10-28 with the corrected motif-level map.
+
+### `P2_baseline_by_family.png` — **USE**
+
+Baseline DeepPBS accuracy by family. Regenerated 2026-10-28; tbp excluded via
+fig_common.QUARANTINED_ACCURACY.
+
+### `P3_augeffect_by_family.png` — **USE WITH CAVEAT**
+
+Augmentation effect by family, REGENERATED 2026-10-28 -- this version is safe, the August one was
+not. The August ETS headline of +0.042 collapses to +0.0013 (50.9% positive, n=110) once the motif-
+level family map is fixed and tbp is quarantined. Current positives are TBP/beta-saddle +0.0217, HSF
++0.0155, CSL/RBPJ +0.0102, Forkhead +0.0096 -- a spread centred near zero, not a family effect.
+
+### `M7_perfamily_seedlevel_accuracy_error.png` — **USE WITH CAVEAT**
+
+Seed-level accuracy spread. Review finding F6: torch.manual_seed was never called in 264/264
+training runs, so replicates are a run-to-run variance estimate, NOT a paired design. Render is
+2026-08-26.
+
+### `training_overfit_diagnostic.png` — **USE WITH CAVEAT**
+
+Training/validation overfit diagnostic (2026-08-26 render).
+
+## 5. DNA shape as a predictor of augmentation effects, and related results
+
+### `B1_bend_decomposition.png` — **USE**
+
+Bend fluctuation is carried by tilt and roll, not twist: holding two of three local DOFs at their
+per-step mean, tilt-only reconstructs median 6.4 deg of bend IQR, roll-only 7.4 deg, twist-only 0.63
+deg (<1 deg in 8/10 pilots, ~4.7% of signal; only TBP reaches 2.8 deg). n=10, purely structural --
+the training-side findings and the tbp quarantine do not reach it.
+
+### `B2_bend_localization.png` — **USE**
+
+The fluctuation is centrally weighted: median per-step roll IQR 3.6 deg mid-duplex vs 2.1 deg at the
+termini (1.7x roll, 1.6x tilt, n=10).
+
+### `B3_bend_reconstruction.png` — **USE**
+
+Resolves rather than retracts the withdrawn August bend-IQR axis. bend_uu (terminal axis-vector
+angle) reproduces rho=-0.72 p=0.019 n=10 against the own-family effect; rebuilding bend from local
+base-pair steps gives rho=+0.07 (p=0.855) for complete accumulation but rho=-0.62 (p=0.054) for end-
+to-end frame orientation; bend_uu summarises the orientation reconstruction (rho=+0.85, p=0.0004),
+not the accumulation (rho=+0.27, p=0.39). With B2 this means the August axis measured end-to-end
+framing, dominated by the quiet termini, not actual duplex flexing.
+
+### `iface_mgwfl_vs_accuracy.png` — **USE WITH CAVEAT**
+
+NEGATIVE result, and an honest one worth showing: the lab's own MGW-fluctuation metric does NOT
+track the augmentation effect (rho=-0.09 whole-duplex, -0.16 interface, both n.s.) while the global
+bend axis does. Render is 2026-08-26; interface_mgwfl.py needs re-running on Endeavour, where the
+AF3 pyCurves JSON lives.
+
+### `M9_mgwfl_vs_effect_3axis.png` — **USE WITH CAVEAT**
+
+MGW-FL against effect, three axes (2026-08-26). Companion to the negative above.
+
+### `M8_mgwfl_companion.png` — **USE WITH CAVEAT**
+
+MGW-FL companion panel (2026-08-26).
+
+### `crossfamily_bend.png` — **USE WITH CAVEAT**
+
+Cross-family bend comparison (2026-08-26 render).
+
+### `samefamily_augmentation_effect.png` — **USE WITH CAVEAT**
+
+Same-family augmentation effect (2026-08-26); see P3 note on the collapsed ETS claim.
+
+### `crossfamily_augmentation_effect.png` — **USE WITH CAVEAT**
+
+Cross-family augmentation effect (2026-08-26); same caveat.
+
+### `crystal_vs_ensemble_mgw.png` — **NOT REPRODUCIBLE**
+
+No committed generator anywhere in the repo -- cannot be reproduced or updated as it stands.
+
+### `mgw_fl_all12_panels.png` — **NOT REPRODUCIBLE**
+
+No committed generator. Also still a 12-panel layout from the pre-retirement roster.
+
+### `mgwfl_spectrum_by_tf.png` — **NOT REPRODUCIBLE**
+
+No committed generator.
+
+### `shape_fidelity_matrix.png` — **NOT REPRODUCIBLE**
+
+No committed generator.
+
+### `engrailed_mgwfl_exemplar.png` — **NOT REPRODUCIBLE**
+
+No committed generator.
+
+### `ets1_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for ets1, regenerated 2026-10-28 (2c2b369).
+
+### `egr1_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for egr1, regenerated 2026-10-28 (2c2b369).
+
+### `engrailed_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for engrailed, regenerated 2026-10-28 (2c2b369).
+
+### `foxa_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for foxa, regenerated 2026-10-28 (2c2b369).
+
+### `lef1_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for lef1, regenerated 2026-10-28 (2c2b369).
+
+### `tbp_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for tbp, regenerated 2026-10-28 (2c2b369).
+
+### `csl_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for csl, regenerated 2026-10-28 (2c2b369).
+
+### `err_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for err, regenerated 2026-10-28 (2c2b369).
+
+### `nfat_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for nfat, regenerated 2026-10-28 (2c2b369).
+
+### `runx_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for runx, regenerated 2026-10-28 (2c2b369).
+
+### `hsf_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for hsf, regenerated 2026-10-28 (2c2b369).
+
+### `ndt80_dna_shape.png` — **USE**
+
+Per-step DNA shape profile for ndt80, regenerated 2026-10-28 (2c2b369).
+
+## 6. BioEmu2 initial results
+
+### `BE1a_bend_agreement.png` — **USE**
+
+BioEmu2's sampled duplex reproduces the crystal bend, Spearman rho=0.99, n=11, median |error| 2.27
+deg, within 3 deg on 8/11 -- including TBP's 110 deg kink (108.22 vs 110.10) and LEF1's 85.50 deg
+(87.30). MANDATORY CAVEAT, already in the title and caption: the pilots are deposited PDB entries
+and BioEmu2 is PDB-trained, so this may be recall rather than prediction. It is NOT a held-out test.
+The earlier 'rebuilds the bend it was never shown' framing was withdrawn (commit d6053d6).
+
+### `BE1b_bend_deviation.png` — **USE**
+
+Per-TF signed bend deviation from crystal, BioEmu2 vs pipeline. The pipeline sits on zero by
+construction (it is handed the crystal duplex); BioEmu2 straddles it. Same held-out caveat as BE1a.
+
+### `BE1c_bp_width.png` — **USE**
+
+Per-base-pair C1'-C1' width along the duplex. Mean |deviation| from crystal 0.25 A (BioEmu2) vs 0.24
+A (pipeline frozen) over 10 TFs; ndt80 excluded, different bp count.
+
+### `BE2_fnat_vs_pipeline.png` — **USE**
+
+THE dissociation, and the strongest BioEmu2 result: BioEmu2 median fnat exceeds the pipeline frozen
+arm in 9 of 11 pilots (ets1 0.804 vs 0.783, median iRMSD 0.604 vs 0.962 A, CLES 0.68/0.76,
+p=1.2e-5/2.3e-10), collapsing only on tbp (0.000 vs 0.762) and ndt80 (0.000 vs 0.306). Yet the
+DeepPBS benchmark is null: BioEmu1 mean dPearson -0.0130 (positive 3/9), BioEmu2 -0.0169 (positive
+1/9), nothing at q<0.1. Better interfaces, better DNA, no accuracy gain -> points at the shared-
+label objective, not the structures.
+
+## `_superseded/` — do not put these on the poster
+
+### `D1_diversity.png`
+
+Superseded by D1b_diversity_bioemu2.png. 2026-08-10, pre-ndt80, still contains retired pilots.
+
+### `M4_dnaflex_vs_effect.png`
+
+Rests on the withdrawn bend-IQR axis. See B3 for the resolution.
+
+### `M4b_bend_iqr_labeled.png`
+
+Withdrawn bend-IQR axis.
+
+### `M6_static_vs_dynamic.png`
+
+Rests on the withdrawn bend-IQR axis. The static induced-fit index also fails on its own terms: a
+median split puts ETS1 and TBP in the same group (Welch p=0.085, wrong direction).
+
+### `M1_apo_holo_mechanism.png`
+
+M1 reachability is withdrawn; retained only for reference.
+
+### `BE1_bioemu2_dna_shape.png`
+
+Original 3-panel composite, split into BE1a/BE1b/BE1c and retitled. Retained because the standing
+poster audit still references it by name.
+
+### `dux4_dna_shape.png`
+
+dux4 is a RETIRED pilot (fig_common.RETIRED).
+
