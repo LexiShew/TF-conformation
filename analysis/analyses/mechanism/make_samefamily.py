@@ -292,8 +292,11 @@ def main():
              + _style_line + "\n"
              "n = 9 pilots: tbp excluded (accuracy-quarantined), lef1 excluded "
              "(only HMG-box in the benchmark, no same-family entries).\n"
-             "Raw p < 0.05 for ets1 (both arms), csl and runx (relaxed only); no effect "
-             "survives BH correction across pilots. Treat as a trend.",
+             "Own-family effect is positive in 8 of 9 pilots on the relaxed arm. After BH across "
+             "pilots: csl/relaxed survives at q = 0.033, ets1/relaxed and runx/relaxed at q = 0.073. "
+             "The own-minus-other CONTRAST is stronger -- csl and ets1 clear q < 0.05 on BOTH arms -- "
+             "so the family-specificity is better supported than the absolute gain. Note the general "
+             "130-entry benchmark remains null-to-negative; this is a within-family effect only.",
              fontsize=6, color=GREY, ha="left", va="top")
     fig.tight_layout(rect=[0, 0.17, 1, 0.92])
     path = OUT_F / "M3_samefamily_both_arms.png"
