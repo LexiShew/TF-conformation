@@ -134,6 +134,18 @@ FIGS: list[tuple[str, str, str, str, str]] = [
  ("5_dna_shape", D, "samefamily_augmentation_effect.png", "caveat", "Same-family augmentation effect (2026-08-26); see P3 note on the collapsed ETS claim."),
  ("5_dna_shape", D, "crossfamily_augmentation_effect.png", "caveat", "Cross-family augmentation effect (2026-08-26); same caveat."),
  ("5_dna_shape", D, "crystal_vs_ensemble_mgw.png", "norebuild", "No committed generator anywhere in the repo -- cannot be reproduced or updated as it stands."),
+ ("5_dna_shape", D, "S2_shape_by_source.png", "use",
+  "Per-base-pair Curves+ shape for EGR1 (1AAY) and CSL/RBPJ (3BRG) across ALL FIVE structure sources -- "
+  "crystal, pipeline frozen, pipeline relaxed, AlphaFold3 and BioEmu2 -- every one run through the same "
+  "pyCurves build and the same two axis conventions, so the curves are directly comparable. This could not be "
+  "built before: the repo had no AF3 per-position pyCurves output at all and groove width had never been "
+  "computed on BioEmu2 frames. Produced by job cb8a60c0: 589 structures, 1178 JSON outputs, 0 failures. "
+  "Five features (minor groove width, inclination, tip, x- and y-displacement). Reading it: AF3's band is "
+  "far the narrowest (median per-position IQR 0.105 A in groove width against 0.33-0.63 for the ensembles) "
+  "because it has 10 samples AND is intrinsically rigid -- do not read its tightness as precision. The "
+  "frozen arm tracks the crystal almost exactly in groove width (median |deviation| 0.095 A) because its DNA "
+  "IS the crystal duplex, so that agreement is definitional, not a result. Generator: "
+  "dna_relax/scripts/make_shape_by_source.py."),
  ("5_dna_shape", D, "S1_mgw_two_panel.png", "use",
   "REPLACES mgw_fl_all12_panels.png. Two pilots chosen to BRACKET the effect, not flatter it: engrailed "
   "(relaxed band 2.8x wider than frozen, the strongest of six) and LEF1 (1.6x, the weakest). Claim-titled "
