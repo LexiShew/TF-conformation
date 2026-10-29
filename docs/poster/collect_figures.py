@@ -88,14 +88,24 @@ FIGS: list[tuple[str, str, str, str, str]] = [
  ("4_deeppbs_eval", A, "P1_family_table.png", "use", "Pilot-to-benchmark-family roster. Regenerated 2026-10-28 with the corrected motif-level map."),
  ("4_deeppbs_eval", A, "P2_baseline_by_family.png", "use",
   "Baseline DeepPBS accuracy by family. Regenerated 2026-10-28; tbp excluded via fig_common.QUARANTINED_ACCURACY."),
- ("4_deeppbs_eval", A, "P3_augeffect_by_family.png", "caveat",
-  "Augmentation effect by family, REGENERATED 2026-10-28 -- this version is safe, the August one was not. "
-  "The August ETS headline of +0.042 collapses to +0.0013 (50.9% positive, n=110) once the motif-level family "
-  "map is fixed and tbp is quarantined. Current positives are TBP/beta-saddle +0.0217, HSF +0.0155, "
-  "CSL/RBPJ +0.0102, Forkhead +0.0096 -- a spread centred near zero, not a family effect."),
- ("4_deeppbs_eval", M, "M7_perfamily_seedlevel_accuracy_error.png", "caveat",
-  "Seed-level accuracy spread. Review finding F6: torch.manual_seed was never called in 264/264 training runs, "
-  "so replicates are a run-to-run variance estimate, NOT a paired design. Render is 2026-08-26."),
+ ("4_deeppbs_eval", A, "P3_augeffect_by_family.png", "use",
+  "Augmentation effect by MOTIF family, rebuilt 2026-10-28 as vertical violins and retitled to what it shows: "
+  "'No motif family shows an augmentation gain that clears its own spread'. The August ETS headline of +0.042 "
+  "collapses to +0.0013 (50.9% positive, n=110) once the motif-level family map is fixed and tbp is "
+  "quarantined; current positives are TBP/beta-saddle +0.0217, HSF +0.0155, CSL/RBPJ +0.0102, Forkhead "
+  "+0.0096 -- a spread centred near zero. TWO THINGS TO SAY OUT LOUD IF ASKED: the family axis is the "
+  "130-entry benchmark's motif family, NOT the pilot roster (so the p53-like bucket is 5 benchmark entries, "
+  "not a p53 pilot we ran), and the n are not independent because each family's entries recur once per pilot "
+  "model -- violin width overstates the evidence. Both now stated in the caption."),
+ ("4_deeppbs_eval", M, "M7_perfamily_seedlevel_accuracy_error.png", "use",
+  "Per-pilot own-family accuracy and error at the level of the TRAINING SEED, rebuilt 2026-10-28 with a "
+  "committed generator (make_M7.py) -- the August PNG had none, and carried two roster errors now fixed: it "
+  "showed IRF (a RETIRED pilot) and TBP (accuracy-quarantined by the 1TGH->NDT80 mislabel) as rows. Now 9 "
+  "pilots; LEF1 is legitimately absent, having no same-family benchmark entries. Deliberately NOT a violin: "
+  "the unit of replication is the seed and there are only 5-6, so every seed is drawn as its own point with "
+  "the mean and a 95% t-CI beside it. Retitled 'Augmentation moves own-family accuracy by less than the "
+  "spread between training runs'. Carries review finding F6 in the caption: torch.manual_seed is never "
+  "called in any of the 264 runs, so the arms are NOT paired by seed and must not be differenced seed-wise."),
  ("4_deeppbs_eval", D, "training_overfit_diagnostic.png", "caveat", "Training/validation overfit diagnostic (2026-08-26 render)."),
 
  # ---------------- 5. DNA shape ---------------------------------------------

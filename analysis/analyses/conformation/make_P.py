@@ -20,6 +20,8 @@ Figures:
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "common"))
 from fig_common import *
 import matplotlib.pyplot as plt
+import textwrap
+
 import numpy as np
 
 apply_style()
@@ -115,34 +117,53 @@ meds   = [f[1] for f in fam_stats]
 posfr  = [f[2] for f in fam_stats]
 ns     = [f[3] for f in fam_stats]
 
-fig, ax = plt.subplots(figsize=(8.0, 4.6))
-y = np.arange(len(fams))[::-1]
-# violin of per-entry dP per family
+fig, ax = plt.subplots(figsize=(13.5, 6.6))
+x = np.arange(len(fams))
 data = [pe[pe.family == f].dP.values for f in fams]
-vp = ax.violinplot(data, positions=y, vert=False, widths=0.85, showextrema=False)
+
+# vertical violins, one per motif family, coloured by the sign of the median
+vp = ax.violinplot(data, positions=x, vert=True, widths=0.78, showextrema=False)
 for b, med in zip(vp["bodies"], meds):
-    b.set_facecolor(TEAL_R[0] if med > 0 else GREY_R[0]); b.set_edgecolor("none")
-    b.set_alpha(0.5)
-# median markers, colored by sign
-for yi, med in zip(y, meds):
-    ax.scatter(med, yi, s=34, color=(TEAL if med > 0 else GREY), zorder=4,
-               edgecolor="white", linewidth=0.6)
-ax.axvline(0, color=ALARM, lw=1.0, ls="--", zorder=2)
-ax.set_yticks(y); ax.set_yticklabels(fams, fontsize=6.5)
-for yi, fam, pf, n in zip(y, fams, posfr, ns):
-    xr = max(pe[pe.family == fam].dP.max(), 0) + 0.005
-    ax.text(xr + 0.004, yi, f"{pf*100:.0f}%+  n={n}", va="center", ha="left",
-            fontsize=5.4, color="0.3")
-ax.set_xlabel("Δ Pearson r  (augmented − baseline), per benchmark entry")
-ax.set_title("Augmentation effect on PWM accuracy by motif family")
-# headroom for right-side annotation
-xmax = max(d.max() for d in data); xmin = min(d.min() for d in data)
-ax.set_xlim(xmin - 0.02, xmax + 0.09)
-fig.text(0.01, -0.03,
-         f"Δ per benchmark entry (aug − base Pearson r), pooled across {PILOT_N} pilot models by MOTIF-level "
-         "family (family_annotation), NOT per-pilot family.  Dashed rose line = 0 (no effect); markers = "
-         f"family median; ‘%+’ = share of entries with Δ>0.  n = entries per family.{QNOTE}",
-         fontsize=5.6, ha="left", va="top", wrap=True)
+    b.set_facecolor(TEAL_R[0] if med > 0 else GREY_R[0])
+    b.set_edgecolor("white")
+    b.set_linewidth(0.6)
+    b.set_alpha(0.62)
+ax.axhline(0, color=ALARM, lw=1.1, ls="--", zorder=2, alpha=0.85)
+for xi, med in zip(x, meds):
+    ax.scatter(xi, med, s=46, color=(TEAL if med > 0 else GREY), zorder=5,
+               edgecolor="white", linewidth=0.9)
+
+# share-positive above each violin, n folded into the tick label
+ytop = max(d.max() for d in data)
+for xi, fam, pf in zip(x, fams, posfr):
+    ax.text(xi, ytop + 0.012, f"{pf*100:.0f}%+", ha="center", va="bottom",
+            fontsize=7.6, color=(TEAL if pf > 0.5 else "0.45"),
+            fontweight="bold" if pf > 0.5 else "normal", rotation=90)
+ax.set_xticks(x)
+ax.set_xticklabels([f"{f}\nn={n}" for f, n in zip(fams, ns)],
+                   rotation=35, ha="right", fontsize=9.0)
+ax.tick_params(axis="y", labelsize=10.0)
+ax.set_ylabel("Δ Pearson r\n(augmented − baseline), per benchmark entry", fontsize=10.5)
+ax.set_title("No motif family shows an augmentation gain that clears its own spread",
+             fontsize=13.0, loc="left", pad=10)
+ax.grid(axis="y", color="#ECECEC", lw=0.7, zorder=0)
+ax.set_axisbelow(True)
+for sp in ("top", "right"):
+    ax.spines[sp].set_visible(False)
+ax.set_xlim(-0.7, len(fams) - 0.3)
+ax.set_ylim(min(d.min() for d in data) - 0.02, ytop + 0.085)
+
+_note = (
+    f"\u0394 per benchmark entry (aug \u2212 base Pearson r), pooled across {PILOT_N} pilot models by MOTIF-level "
+    "family (family_annotation), NOT per-pilot family \u2014 every family bucket contains contributions from "
+    "pilots unrelated to that family, so this does not say 'augmentation helped family X of our pilots'. "
+    "Dashed rose line = 0; markers = family median; '%+' = share of entries with \u0394>0; n = entries per family. "
+    "Those n are NOT independent: each family's entries recur once per pilot model, so violin width overstates "
+    f"the evidence.{QNOTE}"
+)
+fig.text(0.008, 0.012, textwrap.fill(_note, 175), fontsize=7.4, color="#444444",
+         ha="left", va="bottom")
+fig.tight_layout(rect=[0, 0.105, 1, 1])
 savefig(fig, "P3_augeffect_by_family.png")
 plt.close(fig)
 
