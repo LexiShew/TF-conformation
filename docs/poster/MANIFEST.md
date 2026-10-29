@@ -1,6 +1,6 @@
 # Poster figure candidates
 
-Extracted from git ref `HEAD` (`642eef3`) by `docs/poster/collect_figures.py`.
+Extracted from git ref `HEAD` (`7d6bd96`) by `docs/poster/collect_figures.py`.
 
 Figures come from the git ref, NOT the working tree: on 2026-10-28 the working
 tree was found holding the pre-regeneration (2026-08-27) renders of the F/I/R/P/M
