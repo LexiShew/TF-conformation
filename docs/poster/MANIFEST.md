@@ -1,6 +1,6 @@
 # Poster figure candidates
 
-Extracted from git ref `HEAD` (`ff3bf53`) by `docs/poster/collect_figures.py`.
+Extracted from git ref `HEAD` (`33bd884`) by `docs/poster/collect_figures.py`.
 
 Figures come from the git ref, NOT the working tree: on 2026-10-28 the working
 tree was found holding the pre-regeneration (2026-08-27) renders of the F/I/R/P/M
@@ -248,9 +248,17 @@ Cross-family augmentation effect (2026-08-26); same caveat.
 
 No committed generator anywhere in the repo -- cannot be reproduced or updated as it stands.
 
-### `mgw_fl_all12_panels.png` — **NOT REPRODUCIBLE**
+### `S1_mgw_two_panel.png` — **USE**
 
-No committed generator. Also still a 12-panel layout from the pre-retirement roster.
+REPLACES mgw_fl_all12_panels.png. Two pilots chosen to BRACKET the effect, not flatter it: engrailed
+(relaxed band 2.8x wider than frozen, the strongest of six) and LEF1 (1.6x, the weakest). Claim-
+titled 'Relaxing the DNA widens the local groove fluctuation in every pilot' -- all six ratios
+exceed 1 and the script asserts it. Per-position minor groove width as median + q25-q75 band, so
+level and fluctuation read at once; the crystal is one structure and so has no band. Positions are
+kept only where BOTH arms reach 20 states (24 of 142 dropped) -- pyCurves leaves some positions on a
+handful of states, and that was actively distorting the old picture: FOXA looked like the weakest
+pilot at 1.13x purely because its positions 2, 12 and 13 rest on n = 2-4. With the floor FOXA is
+1.65x and LEF1 is the true minimum. Generator: dna_relax/scripts/make_mgw_panels.py.
 
 ### `mgwfl_spectrum_by_tf.png` — **NOT REPRODUCIBLE**
 
@@ -346,6 +354,12 @@ label objective, not the structures.
 ### `D1_diversity.png`
 
 Superseded by D1b_diversity_bioemu2.png. 2026-08-10, pre-ndt80, still contains retired pilots.
+
+### `mgw_fl_all12_panels.png`
+
+Superseded by S1_mgw_two_panel.png. No committed generator, a 12-panel layout still carrying the
+retired dux4 pilot, and its per-position band gave equal visual weight to positions resting on a
+single state.
 
 ### `M4_dnaflex_vs_effect.png`
 
