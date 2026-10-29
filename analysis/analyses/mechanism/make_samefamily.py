@@ -73,6 +73,8 @@ sys.path.insert(0, str(ROOT / "analysis" / "common"))
 from stats import bh_fdr  # noqa: E402
 sys.path.insert(0, str(ROOT))
 from palette import GREY, TEAL, GREEN, ALARM, apply_style  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
+from fig_common import RETIRED, QUARANTINED_ACCURACY  # noqa: E402
 
 OUT_D = Path(__file__).resolve().parent / "data"
 OUT_F = Path(__file__).resolve().parent / "figures"
@@ -91,6 +93,16 @@ ARM_LABEL = {COND_FROZEN: "augmented · frozen DNA", COND_RELAX: "augmented · r
 def seed_level_effects():
     """Seed-paired own-family and other-family ΔPearson, per pilot and DNA condition."""
     pe = pd.read_csv(PERSEED)
+
+    # Roster: this is an ACCURACY figure, so a pilot whose training labels are
+    # contaminated poisons its own-family effect. tbp is quarantined by the
+    # 1TGH->NDT80 motif mislabel; dux4/irf are retired. Dropping them also
+    # changes every q-value, because BH-FDR corrects across the pilot set.
+    _excl = sorted(set(pe.tf.unique()) & (RETIRED | QUARANTINED_ACCURACY))
+    if _excl:
+        print(f"  excluded from the roster: {_excl}")
+    pe = pe[~pe.tf.isin(RETIRED | QUARANTINED_ACCURACY)]
+
     found = set(pe.dna.unique())
     if not {COND_FROZEN, COND_RELAX} <= found:
         raise ValueError(f"dna labels are {sorted(found)}; expected to contain "
@@ -230,7 +242,7 @@ def main():
 
     order = (s[s.dna == COND_FROZEN].sort_values("own_dP", ascending=False).tf.tolist())
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.8))
+    fig, axes = plt.subplots(1, 3, figsize=(11.4, 4.3))
     panel_own(axes[0], s, order)
     panel_contrast(axes[1], s, order)
     panel_shift(axes[2], s, order)
@@ -238,15 +250,15 @@ def main():
     fig.suptitle("The augmentation signal lives in the pilot's own family, "
                  "and relaxing the DNA strengthens it",
                  x=0.005, ha="left", fontsize=9.5)
-    fig.text(0.005, -0.10,
+    fig.text(0.005, 0.015,
              "Seed-paired effects; seed is the unit of replication (n = 4–6 seeds per "
              "pilot × arm). Error bars are 95% t intervals over seeds.\n"
-             "n = 11 pilots: lef1 excluded "
+             "n = 9 pilots: tbp excluded (accuracy-quarantined), lef1 excluded "
              "(only HMG-box in the benchmark, no same-family entries).\n"
              "Raw p < 0.05 for ets1 (both arms), csl and runx (relaxed only); no effect "
              "survives BH correction across pilots. Treat as a trend.",
              fontsize=6, color=GREY, ha="left", va="top")
-    fig.tight_layout(rect=[0, 0.06, 1, 0.91])
+    fig.tight_layout(rect=[0, 0.20, 1, 0.91])
     path = OUT_F / "M3_samefamily_both_arms.png"
     fig.savefig(path, dpi=300, bbox_inches="tight")
     print(f"wrote {path}")
