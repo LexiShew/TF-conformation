@@ -1,6 +1,6 @@
 # Poster figure candidates
 
-Extracted from git ref `HEAD` (`bbc4420`) by `docs/poster/collect_figures.py`.
+Extracted from git ref `HEAD` (`e676187`) by `docs/poster/collect_figures.py`.
 
 Figures come from the git ref, NOT the working tree: on 2026-10-28 the working
 tree was found holding the pre-regeneration (2026-08-27) renders of the F/I/R/P/M
@@ -247,6 +247,20 @@ Cross-family augmentation effect (2026-08-26); same caveat.
 ### `crystal_vs_ensemble_mgw.png` — **NOT REPRODUCIBLE**
 
 No committed generator anywhere in the repo -- cannot be reproduced or updated as it stands.
+
+### `S2_shape_by_source.png` — **USE**
+
+Per-base-pair Curves+ shape for EGR1 (1AAY) and CSL/RBPJ (3BRG) across ALL FIVE structure sources --
+crystal, pipeline frozen, pipeline relaxed, AlphaFold3 and BioEmu2 -- every one run through the same
+pyCurves build and the same two axis conventions, so the curves are directly comparable. This could
+not be built before: the repo had no AF3 per-position pyCurves output at all and groove width had
+never been computed on BioEmu2 frames. Produced by job cb8a60c0: 589 structures, 1178 JSON outputs,
+0 failures. Five features (minor groove width, inclination, tip, x- and y-displacement). Reading it:
+AF3's band is far the narrowest (median per-position IQR 0.105 A in groove width against 0.33-0.63
+for the ensembles) because it has 10 samples AND is intrinsically rigid -- do not read its tightness
+as precision. The frozen arm tracks the crystal almost exactly in groove width (median |deviation|
+0.095 A) because its DNA IS the crystal duplex, so that agreement is definitional, not a result.
+Generator: dna_relax/scripts/make_shape_by_source.py.
 
 ### `S1_mgw_two_panel.png` — **USE**
 
