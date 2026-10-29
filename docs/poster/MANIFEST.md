@@ -1,6 +1,6 @@
 # Poster figure candidates
 
-Extracted from git ref `HEAD` (`24a06b8`) by `docs/poster/collect_figures.py`.
+Extracted from git ref `HEAD` (`9743a69`) by `docs/poster/collect_figures.py`.
 
 Figures come from the git ref, NOT the working tree: on 2026-10-28 the working
 tree was found holding the pre-regeneration (2026-08-27) renders of the F/I/R/P/M
@@ -219,7 +219,8 @@ the SIGN by class -- all 5 dynamic-DNA descriptors negative (median rho -0.35), 
 descriptors >= -0.01 (median +0.21); more conformational fluctuation goes with less augmentation
 benefit. The dynamic-vs-static contrast (Mann-Whitney p = 0.0078) is DESCRIPTIVE only -- 15 rho
 values from overlapping descriptors on the same 9 pilots are not independent observations, and the
-figure says so. Generator: mechanism/make_shape_forest.py.
+figure says so. Vertical by default (descriptors on x); --orient h gives the horizontal forest.
+Generator: mechanism/make_shape_forest.py.
 
 ### `B3_bend_reconstruction.png` — **USE**
 
