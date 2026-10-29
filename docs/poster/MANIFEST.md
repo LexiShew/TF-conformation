@@ -1,6 +1,6 @@
 # Poster figure candidates
 
-Extracted from git ref `HEAD` (`e676187`) by `docs/poster/collect_figures.py`.
+Extracted from git ref `HEAD` (`271a908`) by `docs/poster/collect_figures.py`.
 
 Figures come from the git ref, NOT the working tree: on 2026-10-28 the working
 tree was found holding the pre-regeneration (2026-08-27) renders of the F/I/R/P/M
@@ -210,12 +210,17 @@ termini (1.7x roll, 1.6x tilt, n=10).
 
 ### `B3_bend_reconstruction.png` — **USE**
 
-Resolves rather than retracts the withdrawn August bend-IQR axis. bend_uu (terminal axis-vector
-angle) reproduces rho=-0.72 p=0.019 n=10 against the own-family effect; rebuilding bend from local
-base-pair steps gives rho=+0.07 (p=0.855) for complete accumulation but rho=-0.62 (p=0.054) for end-
-to-end frame orientation; bend_uu summarises the orientation reconstruction (rho=+0.85, p=0.0004),
-not the accumulation (rho=+0.27, p=0.39). With B2 this means the August axis measured end-to-end
-framing, dominated by the quiet termini, not actual duplex flexing.
+THE TEST for the 'DNA shape predicts the augmentation effect' question, and the answer is mostly no.
+Rebuilt 2026-10-29 with the quarantine scoped to the effect panels. Panels 1-2 use the clean roster
+(n = 9, tbp excluded and drawn hollow in red); panel 3 is axis-vs-axis and keeps the full roster.
+Headline: the August bend-IQR correlation does NOT survive the roster cleanup -- rho = -0.72, p =
+0.019 (n = 10) with tbp, rho = -0.63, p = 0.067 (n = 9) without, and tbp is the MAXIMUM point on
+that axis. The frozen arm never cleared it (-0.56 -> -0.39, p = 0.295). What DOES hold: the
+predictive axis is an end-to-end FRAME-ORIENTATION measure (rho = +0.81 with bend_uu, p = 0.0026, n
+= 11), not accumulated local curvature (rho = +0.05, p = 0.87). Do NOT title the section 'DNA shape
+predicts the augmentation effect' -- a rho on 9 points with one high-leverage pilot is not a
+predictor. Title it around WHICH descriptor, and note that the lab's own MGW-fluctuation axes reach
+p < 0.11 nowhere.
 
 ### `iface_mgwfl_vs_accuracy.png` — **USE WITH CAVEAT**
 
