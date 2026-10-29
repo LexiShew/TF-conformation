@@ -127,7 +127,7 @@ FIGS: list[tuple[str, str, str, str, str]] = [
   ">= -0.01 (median +0.21); more conformational fluctuation goes with less augmentation benefit. The "
   "dynamic-vs-static contrast (Mann-Whitney p = 0.0078) is DESCRIPTIVE only -- 15 rho values from "
   "overlapping descriptors on the same 9 pilots are not independent observations, and the figure says so. "
-  "Generator: mechanism/make_shape_forest.py."),
+  "Vertical by default (descriptors on x); --orient h gives the horizontal forest. Generator: mechanism/make_shape_forest.py."),
  ("5_dna_shape", M, "B3_bend_reconstruction.png", "use",
   "THE TEST for the 'DNA shape predicts the augmentation effect' question, and the answer is mostly no. "
   "Rebuilt 2026-10-29 with the quarantine scoped to the effect panels. Panels 1-2 use the clean roster "

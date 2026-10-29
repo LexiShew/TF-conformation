@@ -79,6 +79,8 @@ EFFECT = "selffam_dP_mean"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=5000)
+    ap.add_argument("--orient", default="v", choices=["v", "h"],
+                    help="v = descriptors on x (default), h = descriptors on y")
     ap.add_argument("--font-scale", type=float, default=1.2, dest="font_scale")
     a = ap.parse_args()
     k = a.font_scale
@@ -113,39 +115,82 @@ def main():
     R.round(4).to_csv(os.path.join(DATA, "shape_descriptor_forest.csv"), index=False)
 
     # layout: grouped by class, a blank slot between classes
-    ypos, ylab, ycol, rowmeta, y = [], [], [], [], 0.0
+    pos, lab, col, rowmeta, t = [], [], [], [], 0.0
+    bands = {}
     for cls in ["dynamic DNA", "static DNA", "protein"]:
         sub = R[R.cls == cls]
+        first = t
         for _, r in sub.iterrows():
-            ypos.append(y); ylab.append(r.label); ycol.append(CLS_COLOR[cls])
-            rowmeta.append(r); y += 1.0
-        y += 0.9
-    fig, ax = plt.subplots(figsize=(11.6, 0.42 * len(ypos) + 3.6))
-    ax.axvline(0, color=ALARM, lw=1.1, ls="--", alpha=0.85, zorder=1)
-    for yy, r, c in zip(ypos, rowmeta, ycol):
-        ax.plot([r.loo_min, r.loo_max], [yy, yy], color=c, lw=5.0, alpha=0.22,
-                solid_capstyle="butt", zorder=2)          # leave-one-out range
-        ax.plot([r.ci_lo, r.ci_hi], [yy, yy], color=c, lw=1.6, alpha=0.85, zorder=3)
-        ax.plot([r.ci_lo, r.ci_lo], [yy - .18, yy + .18], color=c, lw=1.3, zorder=3)
-        ax.plot([r.ci_hi, r.ci_hi], [yy - .18, yy + .18], color=c, lw=1.3, zorder=3)
-        ax.scatter([r.rho], [yy], s=52, color=c, zorder=5,
-                   edgecolor="white", linewidth=0.9)
-        ax.text(1.04, yy, "ρ %+.2f   p %.3f   q %.2f" % (r.rho, r.p, r.q),
-                fontsize=FS["ann"], color="0.35", va="center", ha="left")
-    ax.set_yticks(ypos); ax.set_yticklabels(ylab, fontsize=FS["tick"])
-    ax.invert_yaxis()
-    ax.set_xlim(-1.05, 1.05)
-    ax.set_xlabel("Spearman ρ  against the own-family augmentation effect  (n = 9 pilots)",
-                  fontsize=FS["ax"])
-    for cls in ["dynamic DNA", "static DNA", "protein"]:
-        idx = [i for i, r in enumerate(rowmeta) if r.cls == cls]
-        ax.text(-1.0, ypos[idx[0]] - 0.75, cls.upper(), fontsize=FS["cls"],
-                color=CLS_COLOR[cls], fontweight="bold", va="center")
-    ax.grid(axis="x", color="#EFEFEF", lw=0.7, zorder=0)
+            pos.append(t); lab.append(r.label); col.append(CLS_COLOR[cls])
+            rowmeta.append(r); t += 1.0
+        bands[cls] = (first - 0.5, t - 0.5)
+        t += 0.9
+
+    vert = a.orient == "v"
+    if vert:
+        fig, ax = plt.subplots(figsize=(0.62 * len(pos) + 2.6, 8.0))
+    else:
+        fig, ax = plt.subplots(figsize=(11.6, 0.42 * len(pos) + 3.6))
+
+    # faint band behind each class so the grouping survives without a left margin
+    for cls, (lo, hi) in bands.items():
+        if vert:
+            ax.axvspan(lo, hi, color=CLS_COLOR[cls], alpha=0.05, zorder=0)
+        else:
+            ax.axhspan(lo, hi, color=CLS_COLOR[cls], alpha=0.05, zorder=0)
+
+    zero = ax.axhline if vert else ax.axvline
+    zero(0, color=ALARM, lw=1.1, ls="--", alpha=0.85, zorder=1)
+
+    for pp, r, c in zip(pos, rowmeta, col):
+        if vert:
+            ax.plot([pp, pp], [r.loo_min, r.loo_max], color=c, lw=6.0, alpha=0.22,
+                    solid_capstyle="butt", zorder=2)
+            ax.plot([pp, pp], [r.ci_lo, r.ci_hi], color=c, lw=1.6, alpha=0.85, zorder=3)
+            for e in (r.ci_lo, r.ci_hi):
+                ax.plot([pp - .18, pp + .18], [e, e], color=c, lw=1.3, zorder=3)
+            ax.scatter([pp], [r.rho], s=54, color=c, zorder=5,
+                       edgecolor="white", linewidth=0.9)
+            ax.text(pp, 1.06, "%+.2f" % r.rho, fontsize=FS["ann"], color=c,
+                    ha="center", va="bottom", fontweight="bold")
+        else:
+            ax.plot([r.loo_min, r.loo_max], [pp, pp], color=c, lw=5.0, alpha=0.22,
+                    solid_capstyle="butt", zorder=2)
+            ax.plot([r.ci_lo, r.ci_hi], [pp, pp], color=c, lw=1.6, alpha=0.85, zorder=3)
+            for e in (r.ci_lo, r.ci_hi):
+                ax.plot([e, e], [pp - .18, pp + .18], color=c, lw=1.3, zorder=3)
+            ax.scatter([r.rho], [pp], s=52, color=c, zorder=5,
+                       edgecolor="white", linewidth=0.9)
+            ax.text(1.04, pp, "ρ %+.2f   p %.3f   q %.2f" % (r.rho, r.p, r.q),
+                    fontsize=FS["ann"], color="0.35", va="center", ha="left")
+
+    efflab = ("Spearman ρ  vs own-family effect" if a.orient == "v"
+              else "Spearman ρ  against the own-family augmentation effect  (n = 9 pilots)")
+    if vert:
+        ax.set_xticks(pos); ax.set_xticklabels(lab, fontsize=FS["tick"],
+                                               rotation=38, ha="right")
+        ax.set_ylabel(efflab, fontsize=FS["ax"])
+        ax.set_ylim(-1.12, 1.52)
+        ax.set_xlim(-0.8, max(pos) + 0.8)
+        ax.grid(axis="y", color="#EFEFEF", lw=0.7, zorder=0)
+        for cls, (lo, hi) in bands.items():
+            ax.text((lo + hi) / 2, 1.30, cls.upper(), fontsize=FS["cls"],
+                    color=CLS_COLOR[cls], fontweight="bold", ha="center", va="bottom")
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    else:
+        ax.set_yticks(pos); ax.set_yticklabels(lab, fontsize=FS["tick"])
+        ax.invert_yaxis()
+        ax.set_xlim(-1.05, 1.05)
+        ax.set_xlabel(efflab, fontsize=FS["ax"])
+        for cls, (lo, hi) in bands.items():
+            ax.text(-1.0, lo - 0.25, cls.upper(), fontsize=FS["cls"],
+                    color=CLS_COLOR[cls], fontweight="bold", va="center")
+        ax.grid(axis="x", color="#EFEFEF", lw=0.7, zorder=0)
+        for sp in ("top", "right", "left"):
+            ax.spines[sp].set_visible(False)
+        ax.tick_params(axis="y", length=0)
     ax.set_axisbelow(True)
-    for sp in ("top", "right", "left"):
-        ax.spines[sp].set_visible(False)
-    ax.tick_params(axis="y", length=0)
 
     nsig = int((R.p < 0.05).sum())
     fig.suptitle("No single DNA-shape descriptor predicts the augmentation effect —\n"
@@ -166,13 +211,14 @@ def main():
         "less augmentation benefit.\n"
         "CAVEAT: the dynamic-vs-static contrast (Mann-Whitney p = %.4f) treats 15 ρ values as independent "
         "observations. They are not — overlapping descriptors on the same 9 pilots. It describes the split; "
-        "it does not test it."
+        "it does not test it. Bold number above each descriptor is ρ; per-axis p and q are printed in data/shape_descriptor_forest.csv."
         % (a.boot, nsig, len(R), 0.05 * len(R), R.q.min(),
            len(dyn), dyn.median(), len(sta), sta.median(), mw)
     )
-    wrapped = "\n".join(textwrap.fill(ln, 148) for ln in note.split("\n"))
+    _w = 118 if vert else 148
+    wrapped = "\n".join(textwrap.fill(ln, _w) for ln in note.split("\n"))
     fig.text(0.008, 0.008, wrapped, fontsize=FS["note"], color="#444444", va="bottom")
-    fig.tight_layout(rect=[0, 0.155, 0.995, 0.945])
+    fig.tight_layout(rect=[0, 0.235 if vert else 0.155, 0.995, 0.925])
     os.makedirs(FIGS, exist_ok=True)
     out = os.path.join(FIGS, "B4_shape_descriptor_forest.png")
     fig.savefig(out, dpi=200)
