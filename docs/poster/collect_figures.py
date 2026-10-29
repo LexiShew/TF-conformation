@@ -134,7 +134,19 @@ FIGS: list[tuple[str, str, str, str, str]] = [
  ("5_dna_shape", D, "samefamily_augmentation_effect.png", "caveat", "Same-family augmentation effect (2026-08-26); see P3 note on the collapsed ETS claim."),
  ("5_dna_shape", D, "crossfamily_augmentation_effect.png", "caveat", "Cross-family augmentation effect (2026-08-26); same caveat."),
  ("5_dna_shape", D, "crystal_vs_ensemble_mgw.png", "norebuild", "No committed generator anywhere in the repo -- cannot be reproduced or updated as it stands."),
- ("5_dna_shape", D, "mgw_fl_all12_panels.png", "norebuild", "No committed generator. Also still a 12-panel layout from the pre-retirement roster."),
+ ("5_dna_shape", D, "S1_mgw_two_panel.png", "use",
+  "REPLACES mgw_fl_all12_panels.png. Two pilots chosen to BRACKET the effect, not flatter it: engrailed "
+  "(relaxed band 2.8x wider than frozen, the strongest of six) and LEF1 (1.6x, the weakest). Claim-titled "
+  "'Relaxing the DNA widens the local groove fluctuation in every pilot' -- all six ratios exceed 1 and the "
+  "script asserts it. Per-position minor groove width as median + q25-q75 band, so level and fluctuation "
+  "read at once; the crystal is one structure and so has no band. Positions are kept only where BOTH arms "
+  "reach 20 states (24 of 142 dropped) -- pyCurves leaves some positions on a handful of states, and that "
+  "was actively distorting the old picture: FOXA looked like the weakest pilot at 1.13x purely because its "
+  "positions 2, 12 and 13 rest on n = 2-4. With the floor FOXA is 1.65x and LEF1 is the true minimum. "
+  "Generator: dna_relax/scripts/make_mgw_panels.py."),
+ ("5_dna_shape", D, "mgw_fl_all12_panels.png", "superseded",
+  "Superseded by S1_mgw_two_panel.png. No committed generator, a 12-panel layout still carrying the retired "
+  "dux4 pilot, and its per-position band gave equal visual weight to positions resting on a single state."),
  ("5_dna_shape", D, "mgwfl_spectrum_by_tf.png", "norebuild", "No committed generator."),
  ("5_dna_shape", D, "shape_fidelity_matrix.png", "norebuild", "No committed generator."),
  ("5_dna_shape", D, "engrailed_mgwfl_exemplar.png", "norebuild", "No committed generator."),
