@@ -117,6 +117,17 @@ FIGS: list[tuple[str, str, str, str, str]] = [
  ("5_dna_shape", M, "B2_bend_localization.png", "use",
   "The fluctuation is centrally weighted: median per-step roll IQR 3.6 deg mid-duplex vs 2.1 deg at the termini "
   "(1.7x roll, 1.6x tilt, n=10)."),
+ ("5_dna_shape", M, "B4_shape_descriptor_forest.png", "use",
+  "RECOMMENDED LEAD for section 5, and a replacement for reading the question off scatter plots. All 15 "
+  "candidate descriptors against the own-family augmentation effect in one forest: dot = Spearman rho, thin "
+  "bar = bootstrap 95% CI, thick pale bar = leave-one-out range. Clean roster, n = 9. Two things it shows "
+  "that a scatter cannot. (1) No single descriptor predicts: 1 of 15 axes reaches p < 0.05 against 0.8 "
+  "expected by chance, and nothing survives BH-FDR (min q = 0.37). (2) The structure is in the SIGN by "
+  "class -- all 5 dynamic-DNA descriptors negative (median rho -0.35), all 6 static-crystal descriptors "
+  ">= -0.01 (median +0.21); more conformational fluctuation goes with less augmentation benefit. The "
+  "dynamic-vs-static contrast (Mann-Whitney p = 0.0078) is DESCRIPTIVE only -- 15 rho values from "
+  "overlapping descriptors on the same 9 pilots are not independent observations, and the figure says so. "
+  "Generator: mechanism/make_shape_forest.py."),
  ("5_dna_shape", M, "B3_bend_reconstruction.png", "use",
   "THE TEST for the 'DNA shape predicts the augmentation effect' question, and the answer is mostly no. "
   "Rebuilt 2026-10-29 with the quarantine scoped to the effect panels. Panels 1-2 use the clean roster "
