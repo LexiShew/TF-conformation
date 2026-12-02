@@ -38,5 +38,15 @@ in the rerun, so no hand edit.
 - `analysis/common/fig_common.py` has `RETIRED = {"dux4","irf"}`; `palette.py` comments; `scripts/pipeline/validate_pilot.py` maps Pfam PF02257 to "irf"; comments in `stage2_redock.py`, `build_training_configs.py`; pilot-name references in `make_mgw_panels.py`, `make_samefamily.py`, `make_bend_decomposition.py`, `poster/collect_figures.py`, `pycurves_array.sh`, `recover_failed_states.sh`, `apply_2026-10-15_fixes.sh`, `stage3_recover_array.sh`. Drop pilot-specific branches when generalizing; keep generic Pfam-family handling
 - Docs mention both pilots historically; `docs/retired_pilots.md` is the record. Leave them
 
+## Cluster archive (2026-12-02)
+- `/project2/rohs_102/shewchuk/archive/TF-conformation_dux4_irf_2026-12-02.tar.gz` (65 MB, sha256 `2d9b0741...7294`), path list in `dux4_irf_paths_2026-12-02.txt` beside it. Contains 66 paths: `af3/output/{dux4_5z6z,irf_1if1}`, stage 1-5 dux4/irf dirs, 42 stage6_train run dirs, stage7_eval and folds_aug dux4/irf files. 23,230 entries (18,665 files + 4,565 symlinks); count verified against disk, gzip/tar readable.
+- Symlinks inside (e.g. `irf_pass/*`) point at absolute repo paths; their targets are in the same archive (`stage3_min/irf`).
+- Originals still on the cluster (not deleted). Also in `backups/TF-conformation.cluster.20261202/` on the laptop.
+
+## Benchmark folds (checked 2026-12-02)
+- `data/folds/*` and `stage5_build_aug/folds/*` are the frozen base DeepPBS splits (130-entry `id.txt` benchmark; 418 train0 / 103 valid0). They were vendored in `be93eb9` (2026-06-25) and have not been replaced.
+- Cannot be regenerated reproducibly: `stage7_eval/make_dataset.py` / `make_benchmark_set.py` are the original author's scripts with hardcoded `/home/raktim/...` inputs, an unseeded `random.shuffle`, and inputs not in this repo (`assembly/`, the jaspar `.npy`).
+- The DUX4/IRF1 hits are crystal-structure benchmark entries (base training entries 5z6z, 5zfz, 1if1; test entries 6u81, 6a8r, 5z2t, 6dfy, 7jm4), not the retired pilots' conformers. `docs/retired_pilots.md` already says to leave them.
+
 ## Decisions
 - 2026-12-02: DUX4 entries dropped from the engrailed family-transfer subset (homodimer).
