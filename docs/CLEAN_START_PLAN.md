@@ -21,10 +21,10 @@
 
 | # | Step | Status |
 |---|------|--------|
-| 1 | **Back up.** (a) Laptop: `backups/TF-conformation.backup.20261202/` (9.5 GB, checksum-verified). (b) Cluster snapshot (`/project2/rohs_102/shewchuk/TF-conformation`) pulled to `backups/TF-conformation.cluster.20261202/` (hardlinked against (a)); verify with `rsync -anc` when done. Cluster-only results: `af3/output/{dux4_5z6z,irf_1if1}`, `output/{stage3_min_be2,stage4_npz_be2,stage5_aug_be2}`. (c) Still one disk: consider a copy off this machine | in progress |
+| 1 | **Back up.** (a) Laptop: `backups/TF-conformation.backup.20261202/` (9.5 GB, checksum-verified). (b) Cluster snapshot (`/project2/rohs_102/shewchuk/TF-conformation`) pulled to `backups/TF-conformation.cluster.20261202/` (hardlinked against (a)); verify with `rsync -anc` when done. Cluster-only results: `af3/output/{dux4_5z6z,irf_1if1}`, `output/{stage3_min_be2,stage4_npz_be2,stage5_aug_be2}`. (c) User decision 2026-12-02: laptop copy is sufficient, no off-machine copy | in progress |
 | 2 | **Date the TBP error**: `git log --follow config/pilots/tbp.sh` (when MA0343 label was introduced) | todo |
 | 3 | **GitHub** (done 2026-12-02): `.gitignore` `output/` anchored to `/output/`; per-TF AF3 scores/summary/terms now tracked; tag `pre-reset-2026-12` pushed; laptop, GitHub and cluster all at `c63a04c`. Cluster's unpushed commit `d72014e` (seed-paired bioemu2 benchmark) merged and pushed. No weights pushed (contaminated or to be retrained); upload final weights after clean rerun via Releases / Zenodo / LFS | done |
-| 4 | **Remove DUX4**: delete pilot scripts/config/results. First classify every `dux4` hit: `data/folds/*.txt`, `stage5_build_aug/folds*`, `config/pilots.tsv`, `config/bioemu_pdb_classification.tsv`, `config/deeppbs_pdb_pwms.csv`, `palette.py`, `analysis/common/fig_common.py`, `analysis/analyses/dna_relax/scripts/make_mgw_panels.py`, `analysis/analyses/mechanism/make_samefamily.py`. Benchmark entries in fold files are inputs: leave unless user confirms | todo |
+| 4 | **Remove DUX4 and IRF pilots** (user decision 2026-12-02: IRF dropped entirely, like DUX4; IRF chains were scrambled, possibly palindromic DNA). Delete pilot scripts/config/results, incl. `af3/output/{dux4_5z6z,irf_1if1}` on the cluster, `stage7_eval/ab_idfiles/id_irf_ab.txt`, `samefam_irf_*` figures. `irf`/`1if1` also appears in analysis scripts (`make_M7.py`, `make_samefamily.py`, `make_bend_decomposition.py`, `fig_common.py`, `stats.py`) and CSVs, and in benchmark inputs (`data/folds`, `config/deeppbs_pdb_pwms.csv`, `bioemu2/worklist`); classify pilot vs benchmark before touching. First classify every `dux4` hit: `data/folds/*.txt`, `stage5_build_aug/folds*`, `config/pilots.tsv`, `config/bioemu_pdb_classification.tsv`, `config/deeppbs_pdb_pwms.csv`, `palette.py`, `analysis/common/fig_common.py`, `analysis/analyses/dna_relax/scripts/make_mgw_panels.py`, `analysis/analyses/mechanism/make_samefamily.py`. Benchmark entries in fold files are inputs: leave unless user confirms | todo |
 | 5 | **Delete regenerable results** (list below). Before deleting, grep slurm scripts / `hpc_stage/` for paths into deleted dirs | todo |
 | 6 | **Review and refactor scripts** (on the clean tree; missing-path failures reveal hardcoding): check math, remove hardcoded paths, standardize output names (`YYYY-MM-DD_<analysis>_<pilot>.ext`), write provenance sidecar (git hash, date, inputs). Start with `analysis/common/` | todo |
 | 7 | **Meta runner**: `run_all_analyses` driven by `config/pilots.tsv` so new pilots need only a registry entry | todo |
@@ -47,8 +47,6 @@
 ## Open questions
 - Are `dux4` entries in `data/folds/` benchmark data or pilot-specific?
 - Are stages 2-3 seeded (reproducible)?
-- Where should a copy off this machine live (cluster snapshot is already pulled to the laptop)?
-- `irf_1if1`: new pilot to keep? (AF3 output exists on the cluster only; not in local config)
 - Cluster `output/` may differ from the laptop's beyond the `_be2` dirs; compare after the snapshot finishes
 
 ## Log
