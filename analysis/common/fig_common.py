@@ -61,6 +61,12 @@ PILOT_META = {
 #   irf  — 1if1's duplex resolves as 2 helical segments in 3DNA, so stage 4 lost
 #          91-94% of states; the pilot trained on 5 conformers.
 RETIRED = {"dux4", "irf"}
+# Pilots whose PWM / accuracy results are not usable, but whose STRUCTURAL metrics
+# (fnat, iRMSD, Cα-RMSD, diversity, DNA shape) are fine. tbp: its Stage 4-7 artifacts
+# were built against NDT80's motif and have never been regenerated, so every
+# benchmark number produced by the tbp model arm is contaminated.
+# See docs/tbp_label_error_downstream.md.
+QUARANTINED_ACCURACY = {"tbp"}
 # Previously: NONMONOMER = {"dux4"} — folded into RETIRED above.
 NONMONOMER = set()
 
@@ -79,8 +85,11 @@ def parse_pilot_config(tf):
     return out
 
 
-def discover_pilots(require=("stage3",)):
+def discover_pilots(require=("stage3",), include_retired=False):
     """Return the pilot list discovered from disk (never hardcoded).
+
+    Retired pilots (RETIRED, see docs/retired_pilots.md) are excluded by default;
+    pass include_retired=True to get every pilot found on disk.
 
     require: which evidence a pilot must have to be included —
       'stage3' : an output/stage3_min/<pilot>/ dir (structurally processed)
@@ -109,7 +118,13 @@ def discover_pilots(require=("stage3",)):
         if kind == "config":
             return os.path.exists(os.path.join(PILOTS_DIR, f"{tf}.sh"))
         return True
-    return [tf for tf in sorted(cand) if all(has(tf, k) for k in require)]
+    out = [tf for tf in sorted(cand) if all(has(tf, k) for k in require)]
+    # RETIRED was declared but never applied, so retired pilots kept reappearing in
+    # every regenerated table and figure. Filter here, at the single discovery point;
+    # pass include_retired=True to get the old behaviour for provenance work.
+    if not include_retired:
+        out = [tf for tf in out if tf not in RETIRED]
+    return out
 
 
 def family_of(tf):    return PILOT_META.get(tf, (tf, tf, "unknown"))[0]

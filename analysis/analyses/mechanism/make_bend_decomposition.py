@@ -97,6 +97,26 @@ STEP_COLS = ["tilt", "roll", "twist"]
 # --------------------------------------------------------------------------- #
 # accumulation
 # --------------------------------------------------------------------------- #
+_FC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common")
+sys.path.insert(0, os.path.abspath(_FC))
+from fig_common import RETIRED, QUARANTINED_ACCURACY  # noqa: E402
+
+
+def effect_roster(P):
+    """Rows usable for an EFFECT correlation.
+
+    The quarantine is LABEL-scoped, not pilot-scoped: tbp's PWM/accuracy results
+    are unusable because of the 1TGH->NDT80 motif mislabel, but its STRUCTURE is
+    fine. So tbp stays in B1/B2 and in the bend_uu-vs-reconstruction panel (both
+    purely structural) and is dropped only where the augmentation effect enters.
+
+    This matters here rather than being bookkeeping: tbp is the MAXIMUM point on
+    the bend_uu axis, so it carries maximum leverage on the one correlation the
+    August claim rests on.
+    """
+    return P[~P.tf.isin(RETIRED | QUARANTINED_ACCURACY)]
+
+
 def bend_vector_sum(tilt, roll, twist):
     """Twist-aware accumulation of the local bending vectors, in degrees.
 
@@ -359,22 +379,31 @@ def fig_B3(P, out, cond, eff="effect_relaxed"):
     series = [("recon_complete_iqr", "complete accumulation\nof every step", TEAL),
               ("recon_orient_iqr", "end-to-end frame\norientation", GREY_R[2])]
     elab = "augmentation effect (own-family Δr, %s arm)" % eff.split("_")[1]
-    fig, axes = plt.subplots(1, 3, figsize=(9.3, 3.5))
+    fig, axes = plt.subplots(1, 3, figsize=(9.9, 3.6))
 
-    S = P.dropna(subset=["bend_uu_iqr", eff])
-    rho, pv = stats.spearmanr(S.bend_uu_iqr, S[eff])
+    S_all = P.dropna(subset=["bend_uu_iqr", eff])
+    S = effect_roster(S_all)
+    excl = S_all[~S_all.tf.isin(S.tf)]
+    rho0, pv0 = stats.spearmanr(S.bend_uu_iqr, S[eff])          # clean roster
+    rho_all, pv_all = stats.spearmanr(S_all.bend_uu_iqr, S_all[eff])  # with tbp
     axes[0].scatter(S.bend_uu_iqr, S[eff], s=40, color=TEAL, alpha=.88, zorder=3)
-    for _, r in S.iterrows():
-        axes[0].annotate(r.tf, (r.bend_uu_iqr, r[eff]), textcoords="offset points",
-                         xytext=(5, 3), fontsize=5.4, color=MG)
+    # excluded pilots are drawn hollow, not deleted: tbp is the MAXIMUM point on
+    # this axis, so a reader must be able to see the leverage being removed.
+    axes[0].scatter(excl.bend_uu_iqr, excl[eff], s=46, facecolor="none",
+                    edgecolor=ALARM, linewidth=1.1, zorder=3)
+    for _, r in S_all.iterrows():
+        axes[0].annotate(r.tf + ("*" if r.tf in set(excl.tf) else ""),
+                         (r.bend_uu_iqr, r[eff]), textcoords="offset points",
+                         xytext=(5, 3), fontsize=5.4,
+                         color=ALARM if r.tf in set(excl.tf) else MG)
     axes[0].axhline(0, color=MG, lw=.8, ls="--", zorder=1)
-    axes[0].set_title("the August axis reproduces\nρ = %+.2f, p = %.3f  (n = %d)"
-                      % (rho, pv, len(S)))
+    axes[0].set_title("the August axis does NOT survive\nthe roster cleanup\n"
+                      "ρ = %+.2f, p = %.3f  (n = %d)" % (rho0, pv0, len(S)))
     axes[0].set_xlabel("IQR of bend_uu (°)\nterminal axis-vector angle")
     axes[0].set_ylabel(elab)
 
     for col, lab, c in series:
-        T = P.dropna(subset=[col, eff])
+        T = effect_roster(P).dropna(subset=[col, eff])
         rho, pv = stats.spearmanr(T[col], T[eff])
         axes[1].scatter(rank(T[col]), T[eff], s=40, color=c, alpha=.88, zorder=3,
                         label="%s\nρ = %+.2f, p = %.3f" % (lab, rho, pv))
@@ -389,15 +418,24 @@ def fig_B3(P, out, cond, eff="effect_relaxed"):
         rho, pv = stats.spearmanr(T.bend_uu_iqr, T[col])
         axes[2].scatter(rank(T.bend_uu_iqr), rank(T[col]), s=40, color=c, alpha=.88,
                         zorder=3, label="%s\nρ = %+.2f, p = %.4f" % (lab, rho, pv))
-    axes[2].set_title("which of them IS bend_uu\na summary of?")
+    axes[2].set_title("which of them IS bend_uu\na summary of?\n(structural — full roster)")
     axes[2].set_xlabel("rank of bend_uu IQR")
     axes[2].set_ylabel("rank of the reconstruction's IQR")
     axes[2].legend(frameon=False, loc="upper left", fontsize=5.6, labelspacing=.9)
 
-    fig.text(.5, -.13, "Axis from the %s ensembles; effect from the %s arm — the pairing FINDINGS.md "
-             "records for the committed claim (ρ = −0.76, p = 0.006, n = 11).\n"
-             "Re-derived %s. Presentation v4's ρ = −0.87 and ρ = +0.05 have no surviving script; these do."
-             % (cond, eff.split("_")[1], pd.Timestamp.today().date()),
+    _ex = ", ".join(sorted(set(excl.tf))) or "none"
+    fig.text(.5, -.20,
+             "Axis from the %s ensembles; effect from the %s arm. Panels 1-2 use the CLEAN roster "
+             "(n = %d); %s excluded, drawn hollow in red, because the\n"
+             "1TGH->NDT80 motif mislabel makes its accuracy unusable. That exclusion is not bookkeeping: "
+             "tbp is the maximum point on this axis, and including it\n"
+             "moves the August correlation from ρ = %+.2f, p = %.3f (n = %d) WITH it to ρ = %+.2f, "
+             "p = %.3f (n = %d) without — i.e. the claim clears\np = 0.05 only with the "
+             "contaminated pilot in. Panel 3 is axis-vs-axis, purely structural, so it keeps the full "
+             "roster. Re-derived %s; presentation v4's ρ = −0.87 and\n"
+             "the ρ = −0.76 in FINDINGS.md have no surviving script."
+             % (cond, eff.split("_")[1], len(S), _ex, rho_all, pv_all, len(S_all),
+                rho0, pv0, len(S), pd.Timestamp.today().date()),
              ha="center", fontsize=6, color=ALARM, linespacing=1.5)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "B3_bend_reconstruction.png"), bbox_inches="tight")
@@ -466,12 +504,21 @@ def main():
                  "bend_IQR_deg_august"]:
         row = dict(axis=axis, axis_arm=a.cond)
         for eff in ("effect_relaxed", "effect_frozen"):
+            # full set, as the August analysis had it
             S = P.dropna(subset=[axis, eff])
             r1, p1 = stats.spearmanr(S[axis], S[eff])
             row.update({f"n_{eff}": len(S), f"rho_vs_{eff}": r1, f"p_vs_{eff}": p1})
+            # clean roster: quarantined/retired pilots removed. Both are carried so
+            # the sensitivity is on record rather than requiring a re-run to see.
+            Sc = effect_roster(P).dropna(subset=[axis, eff])
+            r1c, p1c = stats.spearmanr(Sc[axis], Sc[eff])
+            row.update({f"n_{eff}_clean": len(Sc), f"rho_vs_{eff}_clean": r1c,
+                        f"p_vs_{eff}_clean": p1c})
         T = P.dropna(subset=[axis, "bend_uu_iqr"])
         r2, p2 = stats.spearmanr(T[axis], T.bend_uu_iqr)
         row.update(n_bend_uu=len(T), rho_vs_bend_uu=r2, p_vs_bend_uu=p2)
+        row["excluded_from_effect"] = ",".join(
+            sorted(set(P.tf) & (RETIRED | QUARANTINED_ACCURACY))) or "none"
         rows.append(row)
     C = pd.DataFrame(rows)
     C.to_csv(os.path.join(DATA, "bend_axis_correlations.csv"), index=False)

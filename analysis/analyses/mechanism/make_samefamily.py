@@ -73,6 +73,8 @@ sys.path.insert(0, str(ROOT / "analysis" / "common"))
 from stats import bh_fdr  # noqa: E402
 sys.path.insert(0, str(ROOT))
 from palette import GREY, TEAL, GREEN, ALARM, apply_style  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
+from fig_common import RETIRED, QUARANTINED_ACCURACY  # noqa: E402
 
 OUT_D = Path(__file__).resolve().parent / "data"
 OUT_F = Path(__file__).resolve().parent / "figures"
@@ -91,6 +93,16 @@ ARM_LABEL = {COND_FROZEN: "augmented · frozen DNA", COND_RELAX: "augmented · r
 def seed_level_effects():
     """Seed-paired own-family and other-family ΔPearson, per pilot and DNA condition."""
     pe = pd.read_csv(PERSEED)
+
+    # Roster: this is an ACCURACY figure, so a pilot whose training labels are
+    # contaminated poisons its own-family effect. tbp is quarantined by the
+    # 1TGH->NDT80 motif mislabel; dux4/irf are retired. Dropping them also
+    # changes every q-value, because BH-FDR corrects across the pilot set.
+    _excl = sorted(set(pe.tf.unique()) & (RETIRED | QUARANTINED_ACCURACY))
+    if _excl:
+        print(f"  excluded from the roster: {_excl}")
+    pe = pe[~pe.tf.isin(RETIRED | QUARANTINED_ACCURACY)]
+
     found = set(pe.dna.unique())
     if not {COND_FROZEN, COND_RELAX} <= found:
         raise ValueError(f"dna labels are {sorted(found)}; expected to contain "
@@ -155,74 +167,103 @@ def summarize(w):
 
 
 def _grouped_positions(pilots):
-    y = np.arange(len(pilots))
-    return y, 0.19
+    x = np.arange(len(pilots))
+    return x, 0.19
 
 
-def panel_own(ax, s, order):
-    y, off = _grouped_positions(order)
-    ax.axvline(0, color=GREY, lw=0.8, zorder=1)
+def _own_seed_values(w, tf, dna):
+    """The raw per-seed own-family dP behind one point of panel a."""
+    sub = w[(w.tf == tf) & (w.dna == dna) & (w.selffam)]
+    return sub["dP"].to_numpy()
+
+
+def panel_own(ax, s, w, order, style="points"):
+    """Own-family effect per pilot, both arms.
+
+    style:
+      points  seed-level dots + mean + 95% t-CI  (default)
+      box     boxplot over seeds
+      violin  violin (KDE) over seeds
+
+    The default is 'points' on purpose. There are 4-6 seeds per pilot x arm, and
+    at that n a violin's outline is a bandwidth setting rather than data, while a
+    boxplot's quartiles move with the quantile convention and its 1.5xIQR whisker
+    rule invents outliers. With 4-6 values the dots ARE the distribution, shown
+    exactly. box/violin are offered for visual consistency with other panels, not
+    because they are the better reading of this n.
+    """
+    x, off = _grouped_positions(order)
+    ax.axhline(0, color=GREY, lw=0.8, zorder=1)
+    rng = np.random.default_rng(0)          # jitter only; never touches a statistic
     for i, dna in enumerate((COND_FROZEN, COND_RELAX)):
         d = s[s.dna == dna].set_index("tf").reindex(order)
-        yy = y + (off if i == 0 else -off)
-        ax.errorbar(d.own_dP, yy, xerr=[d.own_dP - d.own_lo, d.own_hi - d.own_dP],
-                    fmt="o", ms=4.5, lw=0, elinewidth=1.0, capsize=2,
-                    color=ARM_COLOR[dna], ecolor=ARM_COLOR[dna], zorder=3,
-                    label=ARM_LABEL[dna])
-    ax.set_yticks(y)
-    ax.set_yticklabels(order)
-    ax.invert_yaxis()
-    ax.set_xlabel("Own-family ΔPearson (augmented − baseline)")
+        xx = x + (-off if i == 0 else off)
+        col = ARM_COLOR[dna]
+        if style in ("box", "violin"):
+            vals = [_own_seed_values(w, tf, dna) for tf in order]
+            keep = [(xi, v) for xi, v in zip(xx, vals) if len(v) >= 2]
+            if style == "violin":
+                vp = ax.violinplot([v for _xi, v in keep],
+                                   positions=[xi for xi, _v in keep],
+                                   widths=0.30, showextrema=False)
+                for b in vp["bodies"]:
+                    b.set_facecolor(col); b.set_alpha(0.45)
+                    b.set_edgecolor("white"); b.set_linewidth(0.5)
+            else:
+                bp = ax.boxplot([v for _xi, v in keep],
+                                positions=[xi for xi, _v in keep],
+                                widths=0.26, patch_artist=True, manage_ticks=False,
+                                showfliers=False)
+                for b in bp["boxes"]:
+                    b.set_facecolor(col); b.set_alpha(0.45); b.set_edgecolor(col)
+                for part in ("whiskers", "caps", "medians"):
+                    for ln in bp[part]:
+                        ln.set_color(col); ln.set_linewidth(1.0)
+            ax.scatter(np.repeat(xx, [len(v) for v in vals])
+                       + rng.uniform(-0.05, 0.05, sum(len(v) for v in vals)),
+                       np.concatenate(vals) if len(vals) else [],
+                       s=9, color=col, alpha=0.55, edgecolor="none", zorder=4)
+        else:
+            for xi, tf in zip(xx, order):
+                v = _own_seed_values(w, tf, dna)
+                if len(v):
+                    ax.scatter(xi + rng.uniform(-0.055, 0.055, len(v)), v, s=13,
+                               color=col, alpha=0.40, edgecolor="none", zorder=3)
+            ax.errorbar(xx, d.own_dP, yerr=[d.own_dP - d.own_lo, d.own_hi - d.own_dP],
+                        fmt="o", ms=4.5, lw=0, elinewidth=1.1, capsize=2,
+                        color=col, ecolor=col, zorder=5)
+        ax.plot([], [], "o", color=col, label=ARM_LABEL[dna])
+    ax.set_xticks(x)
+    ax.set_xticklabels(order, rotation=35, ha="right")
+    ax.set_ylabel("Own-family ΔPearson\n(augmented − baseline)")
     ax.set_title("a  Augmentation helps on the pilot's own family", loc="left")
-    # Legend goes below the axes: every row carries an error bar, so there is no
-    # in-axes whitespace that stays clear at all pilot orderings.
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.22),
-              ncol=2, handletextpad=0.4, columnspacing=1.4)
-    ax.margins(x=0.12, y=0.03)
+    ax.legend(frameon=False, loc="upper left", ncol=1,
+              handletextpad=0.4, columnspacing=1.2, fontsize=7)
+    ax.margins(x=0.04, y=0.10)
 
 
 def panel_contrast(ax, s, order):
-    y, off = _grouped_positions(order)
-    ax.axvline(0, color=GREY, lw=0.8, zorder=1)
+    x, off = _grouped_positions(order)
+    ax.axhline(0, color=GREY, lw=0.8, zorder=1)
     for i, dna in enumerate((COND_FROZEN, COND_RELAX)):
         d = s[s.dna == dna].set_index("tf").reindex(order)
-        yy = y + (off if i == 0 else -off)
-        ax.barh(yy, d.contrast, height=0.34, color=ARM_COLOR[dna], zorder=2,
-                label=ARM_LABEL[dna])
-    ax.set_yticks(y)
-    ax.set_yticklabels(order)
-    ax.invert_yaxis()
-    ax.set_xlabel("Own-family minus other-family ΔPearson")
+        xx = x + (-off if i == 0 else off)
+        ax.bar(xx, d.contrast, width=0.34, color=ARM_COLOR[dna], zorder=2,
+               alpha=0.85, label=ARM_LABEL[dna])
+    ax.set_xticks(x)
+    ax.set_xticklabels(order, rotation=35, ha="right")
+    ax.set_ylabel("Own-family minus\nother-family ΔPearson")
     ax.set_title("b  The effect is specific to the pilot's own family", loc="left")
-    ax.margins(x=0.14, y=0.03)
-
-
-def panel_shift(ax, s, order):
-    froz = s[s.dna == COND_FROZEN].set_index("tf").reindex(order)
-    rel = s[s.dna == COND_RELAX].set_index("tf").reindex(order)
-    y = np.arange(len(order))
-    ax.axvline(0, color=GREY, lw=0.8, zorder=1)
-    for i, tf in enumerate(order):
-        a, b = froz.own_dP.get(tf, np.nan), rel.own_dP.get(tf, np.nan)
-        if np.isnan(a) or np.isnan(b):
-            continue
-        ax.annotate("", xy=(b, i), xytext=(a, i),
-                    arrowprops=dict(arrowstyle="->", color="#C7CCD1", lw=1.3,
-                                    shrinkA=2, shrinkB=2), zorder=2)
-    ax.scatter(froz.own_dP, y, s=26, color=TEAL, zorder=3, label=ARM_LABEL[COND_FROZEN])
-    ax.scatter(rel.own_dP, y, s=26, color=GREEN, zorder=4, label=ARM_LABEL[COND_RELAX])
-    n_up = int((rel.own_dP > froz.own_dP).sum())
-    ax.set_yticks(y)
-    ax.set_yticklabels(order)
-    ax.invert_yaxis()
-    ax.set_xlabel("Own-family ΔPearson")
-    ax.set_title(f"c  Relaxing the DNA shifts {n_up} of {len(order)} pilots upward",
-                 loc="left")
-    # No legend here: panel a already keys frozen/relaxed with the same two colours.
-    ax.margins(x=0.12, y=0.03)
+    ax.margins(x=0.04, y=0.12)
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--panel-a", default="points", choices=["points", "box", "violin"],
+                    dest="panel_a",
+                    help="panel a rendering; default 'points' (see panel_own docstring)")
+    a = ap.parse_args()
     apply_style()
     w = seed_level_effects()
     s = summarize(w)
@@ -230,23 +271,34 @@ def main():
 
     order = (s[s.dna == COND_FROZEN].sort_values("own_dP", ascending=False).tf.tolist())
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.8))
-    panel_own(axes[0], s, order)
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.8))
+    panel_own(axes[0], s, w, order, style=a.panel_a)
     panel_contrast(axes[1], s, order)
-    panel_shift(axes[2], s, order)
 
     fig.suptitle("The augmentation signal lives in the pilot's own family, "
                  "and relaxing the DNA strengthens it",
                  x=0.005, ha="left", fontsize=9.5)
-    fig.text(0.005, -0.10,
-             "Seed-paired effects; seed is the unit of replication (n = 4–6 seeds per "
-             "pilot × arm). Error bars are 95% t intervals over seeds.\n"
-             "n = 11 pilots: lef1 excluded "
+    if a.panel_a == "points":
+        _style_line = ("Error bars are 95% t intervals over seeds. At n = 4-6 a violin's "
+                       "outline is a bandwidth setting and a box's quartiles move with the "
+                       "quantile convention, so the seeds are shown directly.")
+    else:
+        _style_line = (f"Panel a drawn as a {a.panel_a}; at n = 4-6 that summary is unstable "
+                       "(its shape follows the bandwidth / quantile convention), so every "
+                       "seed is overlaid on it.")
+    fig.text(0.005, 0.015,
+             "Seed-paired effects; seed is the unit of replication (n = 4-6 seeds per "
+             "pilot x arm); individual seeds are drawn as dots.\n"
+             + _style_line + "\n"
+             "n = 9 pilots: tbp excluded (accuracy-quarantined), lef1 excluded "
              "(only HMG-box in the benchmark, no same-family entries).\n"
-             "Raw p < 0.05 for ets1 (both arms), csl and runx (relaxed only); no effect "
-             "survives BH correction across pilots. Treat as a trend.",
+             "Own-family effect is positive in 8 of 9 pilots on the relaxed arm. After BH across "
+             "pilots: csl/relaxed survives at q = 0.033, ets1/relaxed and runx/relaxed at q = 0.073. "
+             "The own-minus-other CONTRAST is stronger -- csl and ets1 clear q < 0.05 on BOTH arms -- "
+             "so the family-specificity is better supported than the absolute gain. Note the general "
+             "130-entry benchmark remains null-to-negative; this is a within-family effect only.",
              fontsize=6, color=GREY, ha="left", va="top")
-    fig.tight_layout(rect=[0, 0.06, 1, 0.91])
+    fig.tight_layout(rect=[0, 0.17, 1, 0.92])
     path = OUT_F / "M3_samefamily_both_arms.png"
     fig.savefig(path, dpi=300, bbox_inches="tight")
     print(f"wrote {path}")

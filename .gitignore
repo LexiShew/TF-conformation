@@ -225,7 +225,7 @@ __marimo__/
 slurm_output/
 
 # Pipeline outputs (training run dirs, eval json/npz) — large, regenerable.
-output/
+/output/
 
 # Windows/WSL "mark of the web" alternate-data-stream artifacts
 *:Zone.Identifier
@@ -325,3 +325,10 @@ analysis/analyses/nmr_rmsd/fnat_pilots/refs/
 # The copy the code actually loads is lib/cg_coefficients/ (version 0.6.0);
 # this root-level one is a stray 0.5.0 from a run started here.
 /cg_coefficients/
+
+# AF3 predictions: track only the per-TF scores/summary/terms files (~200 KB);
+# the .cif models and per-sample JSON (~140 MB) are regenerable from af3/input/.
+af3/output/*/*
+!af3/output/*/*_ranking_scores.csv
+!af3/output/*/*_summary_confidences.json
+!af3/output/*/TERMS_OF_USE.md
