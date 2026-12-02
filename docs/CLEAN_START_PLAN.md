@@ -51,6 +51,11 @@ Read-only check; nothing deleted for step 5 yet.
 
 **`output/` refinement:** keep `stage1_bioemu/` and the raw BioEmu2 samples in `bioemu2/<pdb>_complex/` (`samples.xtc`, `topology.*`, `states/`); the BioEmu2 track is exploratory and a 698-chain sweep was in flight on 2026-10-22 (no jobs running now). Derived files there (`gate_raw_summary.tsv`, `ets1_comparison*.csv`, `physicality.json`) are regenerable. Delete `stage2_docked`, `stage3_min*` (incl. `_be2`), `stage4_npz*`, `stage5_aug*`, `stage6_train`, `stage7_eval` (except `tbp_label_audit/`), `interpret_results*`, `viz`, `images`. Keep the empty top-level `output/` skeleton
 
+**Done 2026-12-02 after preflight:**
+- Deleted stale bookkeeping CSVs (`conditions_axes`, `trial_matrix`, `results_inventory`, in `analysis/` and `analysis/data/`) and the regenerable `output/bioemu2/{gate_raw_summary.tsv,ets1_comparison*.csv}` (local and cluster). The rest of step 5 not yet run
+- Removed `/home/raktim` dependency: `stage7_eval/make_dataset.py` and `make_benchmark_set.py` now read the vendored `stage4_preprocess/*.npy`, `data/assembly2024` and `data/folds` (env overrides `JASPAR_DATASET_NPY`, `ORIG_ASSEMBLY_DIR`, `ORIG_FOLDS_DIR`); fixed a missing-slash bug on the assembly path in `make_benchmark_set.py`; deleted a dead commented block in `predict.py`. Their fold-writing code is still disabled in `'''` blocks and both use unseeded `random.shuffle`, so they do not reproduce the frozen `data/folds` (smoke run gave 155 benchmark entries vs 130 in `id.txt`). Leave the folds frozen
+- Rule: never modify anything outside the repo or `/project2/rohs_102/shewchuk/`; shared dirs (`/project2/rohs_102/share/...`) are read-only for us
+
 ## Keep (non-regenerable inputs, code, evidence)
 - Code/config: scripts, `config/`, `lib/`, `palette.py`, `tools/`, `wrappers/`, `hpc_stage/`, stage dirs' code, all `README.md`
 - `af3/output/` (expensive, terms-of-use, unaffected)

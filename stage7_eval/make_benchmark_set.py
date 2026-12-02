@@ -4,14 +4,19 @@ import random
 
 #has_dna = [pdb.strip() for pdb in (open("../extras/has_dna.txt","r").readlines())]
 
-home = "/home/raktim"
-data = np.load(home + "/deeppbs/data/jaspar_h11mo_cluster_wise_dna_containing_dataset.npy", allow_pickle = True)
+# Repo-relative inputs (no hardcoded home dirs); each can be overridden by env var.
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+DATASET_NPY = os.environ.get("JASPAR_DATASET_NPY", os.path.join(
+    REPO, "stage4_preprocess", "jaspar_h11mo_cluster_wise_dna_containing_dataset.npy"))
+ASSEMBLY_DIR = os.environ.get("ORIG_ASSEMBLY_DIR", os.path.join(REPO, "data", "assembly2024"))
+FOLDS_DIR = os.environ.get("ORIG_FOLDS_DIR", os.path.join(REPO, "data", "folds"))
+data = np.load(DATASET_NPY, allow_pickle = True)
 
 data = [item for item in data if item != []]
 random.shuffle(data)
 print(len(data))
 #correctly_processed = [l.strip() for l in open("/project/rohs_102/share/pwm_data/utils/dataset.txt",'r').readlines()]
-correctly_processed = [filename for filename in os.listdir(home + "/deeppbs/data/assembly/") if filename.endswith("npz")]
+correctly_processed = [filename for filename in os.listdir(ASSEMBLY_DIR) if filename.endswith("npz")]
 samples_per_cluster = 5
 nclusters_train = 150
 score_threshold = 0
@@ -30,7 +35,7 @@ valid = []
 #
 #sys.exit()
 
-fivefold = open("./folds/train0.txt","r").readlines() + open("./folds/valid0.txt","r").readlines()
+fivefold = open(os.path.join(FOLDS_DIR, "train0.txt"),"r").readlines() + open(os.path.join(FOLDS_DIR, "valid0.txt"),"r").readlines()
 fivefold = [item.strip().split("_")[0]for item in fivefold]
 
 train_clusters = 0
@@ -49,7 +54,7 @@ for item in data:
             xy[1] = np.random.choice(xy[1])
             xy = "_".join(xy) + ".npz"
             if  xy in correctly_processed:
-                npz = np.load(home + "deeppbs/data/assembly/" + xy)
+                npz = np.load(os.path.join(ASSEMBLY_DIR, xy))
                 if npz['contacts'][0] < 50:
                     continue
                 item_filtered.append(xy)

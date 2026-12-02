@@ -123,14 +123,6 @@ if not os.path.exists(outpath):
 if not os.path.exists(outpath+"/npzs"):
     os.makedirs(outpath+"/npzs")
 
-#jaspar_map = open("/home/raktim/cameron/on_jaspar/map.txt","r").readlines()
-#def get_jaspar_pwm(uniprot):
-#    for line in jaspar_map:
-#        if uniprot in line:
-#            l = line.strip().split(",")
-#            break
-#    return l[0] + "." + l[1]
-
 #jdb  = jaspardb(release="JASPAR2022")
 def plot(output, seq, idx=''):
     #fig, (ax3, ax1, ax2) = plt.subplots(3,1)
