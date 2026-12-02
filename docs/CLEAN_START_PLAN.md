@@ -52,5 +52,6 @@
 ## Log
 - 2026-12-02: plan written.
 - 2026-12-02: step 2 done (dates in table). Cluster snapshot checksum-verified; step 1 done.
+- 2026-12-02: step 4 done locally (inventory doc has details); cluster-side DUX4/IRF deletion not yet done.
 - 2026-12-02: step 3 done (see table). Laptop backup verified. Cluster found 1 commit ahead and 40 behind; merged, pushed, laptop fast-forwarded. Cluster snapshot to laptop started.
 - Cluster repo path: `/project2/rohs_102/shewchuk/TF-conformation` (`ssh endeavour` works non-interactively; no jobs were running at 2026-12-02). Do not delete on the cluster without explicit user go-ahead.

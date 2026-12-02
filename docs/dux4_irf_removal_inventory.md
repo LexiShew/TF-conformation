@@ -5,7 +5,7 @@ Step 4 of `docs/CLEAN_START_PLAN.md`. Both pilots were already retired 2026-10-1
 resolves as two helices in 3DNA (91-94% silent attrition) and its test subset is one PDB (7jm4).
 `config/pilots/dux4.sh` and `irf.sh` are already gone, and `config/pilots.tsv` has no pilot row for either.
 
-Nothing below has been deleted yet. Classification:
+**Status 2026-12-02:** section A deleted locally (git rm of tracked files, plus local untracked output dirs, pycurves_batch inputs, `irf_pass`, `combined_assembly_irf`, prepost_min renders). Cluster-side deletion still pending explicit go-ahead. Engrailed subset: DUX4 entries (and the MA0468 DUX4-motif entry) dropped from `id_engrailed_ab.txt` (now 6 entries); `config/pilots.tsv` note updated. Backup copies still hold everything. Classification:
 
 ## A. Pilot results and files -> delete (after backup verified)
 Local (tracked):
@@ -38,5 +38,5 @@ in the rerun, so no hand edit.
 - `analysis/common/fig_common.py` has `RETIRED = {"dux4","irf"}`; `palette.py` comments; `scripts/pipeline/validate_pilot.py` maps Pfam PF02257 to "irf"; comments in `stage2_redock.py`, `build_training_configs.py`; pilot-name references in `make_mgw_panels.py`, `make_samefamily.py`, `make_bend_decomposition.py`, `poster/collect_figures.py`, `pycurves_array.sh`, `recover_failed_states.sh`, `apply_2026-10-15_fixes.sh`, `stage3_recover_array.sh`. Drop pilot-specific branches when generalizing; keep generic Pfam-family handling
 - Docs mention both pilots historically; `docs/retired_pilots.md` is the record. Leave them
 
-## Open question
-- Keep the 4 DUX4 chains in the engrailed Homeodomain family-transfer test subset, or exclude them as non-monomer?
+## Decisions
+- 2026-12-02: DUX4 entries dropped from the engrailed family-transfer subset (homodimer).
