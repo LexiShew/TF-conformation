@@ -5,7 +5,7 @@ Step 4 of `docs/CLEAN_START_PLAN.md`. Both pilots were already retired 2026-10-1
 resolves as two helices in 3DNA (91-94% silent attrition) and its test subset is one PDB (7jm4).
 `config/pilots/dux4.sh` and `irf.sh` are already gone, and `config/pilots.tsv` has no pilot row for either.
 
-**Status 2026-12-02:** section A deleted locally (git rm of tracked files, plus local untracked output dirs, pycurves_batch inputs, `irf_pass`, `combined_assembly_irf`, prepost_min renders). Cluster-side deletion still pending explicit go-ahead. Engrailed subset: DUX4 entries (and the MA0468 DUX4-motif entry) dropped from `id_engrailed_ab.txt` (now 6 entries); `config/pilots.tsv` note updated. Backup copies still hold everything. Classification:
+**Status 2026-12-02:** section A deleted locally (git rm of tracked files, plus local untracked output dirs, pycurves_batch inputs, `irf_pass`, `combined_assembly_irf`, prepost_min renders). Cluster-side deletion done 2026-12-02. Engrailed subset: DUX4 entries (and the MA0468 DUX4-motif entry) dropped from `id_engrailed_ab.txt` (now 6 entries); `config/pilots.tsv` note updated. Backup copies still hold everything. Classification:
 
 ## A. Pilot results and files -> delete (after backup verified)
 Local (tracked):
@@ -41,7 +41,7 @@ in the rerun, so no hand edit.
 ## Cluster archive (2026-12-02)
 - `/project2/rohs_102/shewchuk/archive/TF-conformation_dux4_irf_2026-12-02.tar.gz` (65 MB, sha256 `2d9b0741...7294`), path list in `dux4_irf_paths_2026-12-02.txt` beside it. Contains 66 paths: `af3/output/{dux4_5z6z,irf_1if1}`, stage 1-5 dux4/irf dirs, 42 stage6_train run dirs, stage7_eval and folds_aug dux4/irf files. 23,230 entries (18,665 files + 4,565 symlinks); count verified against disk, gzip/tar readable.
 - Symlinks inside (e.g. `irf_pass/*`) point at absolute repo paths; their targets are in the same archive (`stage3_min/irf`).
-- Originals still on the cluster (not deleted). Also in `backups/TF-conformation.cluster.20261202/` on the laptop.
+- Originals deleted from the cluster 2026-12-02 (user go-ahead; 65 paths, no jobs running, archive checksum re-verified first; tracked `valid0_dux4.txt` symlink and `id_irf_ab.txt` removed via git). Also in `backups/TF-conformation.cluster.20261202/` on the laptop.
 
 ## Benchmark folds (checked 2026-12-02)
 - `data/folds/*` and `stage5_build_aug/folds/*` are the frozen base DeepPBS splits (130-entry `id.txt` benchmark; 418 train0 / 103 valid0). They were vendored in `be93eb9` (2026-06-25) and have not been replaced.
@@ -49,4 +49,5 @@ in the rerun, so no hand edit.
 - The DUX4/IRF1 hits are crystal-structure benchmark entries (base training entries 5z6z, 5zfz, 1if1; test entries 6u81, 6a8r, 5z2t, 6dfy, 7jm4), not the retired pilots' conformers. `docs/retired_pilots.md` already says to leave them.
 
 ## Decisions
+- 2026-12-02: benchmark folds (`data/folds`, `stage5_build_aug/folds*`) and other benchmark inputs are left untouched; DUX4/IRF are removed only from the pipeline and analysis code.
 - 2026-12-02: DUX4 entries dropped from the engrailed family-transfer subset (homodimer).
