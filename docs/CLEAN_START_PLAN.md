@@ -21,9 +21,9 @@
 
 | # | Step | Status |
 |---|------|--------|
-| 1 | **Back up** whole `TF-conformation/` outside the repo (e.g. `rsync -a TF-conformation/ ~/backups/TF-conformation_2026-12-02/`), verify (`rsync -anc` or `diff -rq`), check disk space first (~5 GB results), make a second copy off this disk | todo |
+| 1 | **Back up.** (a) Laptop: `backups/TF-conformation.backup.20261202/` (9.5 GB, checksum-verified). (b) Cluster snapshot (`/project2/rohs_102/shewchuk/TF-conformation`) pulled to `backups/TF-conformation.cluster.20261202/` (hardlinked against (a)); verify with `rsync -anc` when done. Cluster-only results: `af3/output/{dux4_5z6z,irf_1if1}`, `output/{stage3_min_be2,stage4_npz_be2,stage5_aug_be2}`. (c) Still one disk: consider a copy off this machine | in progress |
 | 2 | **Date the TBP error**: `git log --follow config/pilots/tbp.sh` (when MA0343 label was introduced) | todo |
-| 3 | **GitHub**: resolve/merge `refactor/analysis-layout`, check `.gitignore`, push scripts + config, tag snapshot (e.g. `pre-reset-2026-12`). No weights now (all contaminated or to be retrained); upload final weights after clean rerun via Git LFS / Releases / Zenodo | todo |
+| 3 | **GitHub** (done 2026-12-02): `.gitignore` `output/` anchored to `/output/`; per-TF AF3 scores/summary/terms now tracked; tag `pre-reset-2026-12` pushed; laptop, GitHub and cluster all at `c63a04c`. Cluster's unpushed commit `d72014e` (seed-paired bioemu2 benchmark) merged and pushed. No weights pushed (contaminated or to be retrained); upload final weights after clean rerun via Releases / Zenodo / LFS | done |
 | 4 | **Remove DUX4**: delete pilot scripts/config/results. First classify every `dux4` hit: `data/folds/*.txt`, `stage5_build_aug/folds*`, `config/pilots.tsv`, `config/bioemu_pdb_classification.tsv`, `config/deeppbs_pdb_pwms.csv`, `palette.py`, `analysis/common/fig_common.py`, `analysis/analyses/dna_relax/scripts/make_mgw_panels.py`, `analysis/analyses/mechanism/make_samefamily.py`. Benchmark entries in fold files are inputs: leave unless user confirms | todo |
 | 5 | **Delete regenerable results** (list below). Before deleting, grep slurm scripts / `hpc_stage/` for paths into deleted dirs | todo |
 | 6 | **Review and refactor scripts** (on the clean tree; missing-path failures reveal hardcoding): check math, remove hardcoded paths, standardize output names (`YYYY-MM-DD_<analysis>_<pilot>.ext`), write provenance sidecar (git hash, date, inputs). Start with `analysis/common/` | todo |
@@ -47,7 +47,11 @@
 ## Open questions
 - Are `dux4` entries in `data/folds/` benchmark data or pilot-specific?
 - Are stages 2-3 seeded (reproducible)?
-- Where should the second backup copy live?
+- Where should a copy off this machine live (cluster snapshot is already pulled to the laptop)?
+- `irf_1if1`: new pilot to keep? (AF3 output exists on the cluster only; not in local config)
+- Cluster `output/` may differ from the laptop's beyond the `_be2` dirs; compare after the snapshot finishes
 
 ## Log
-- 2026-12-02: plan written; no steps started.
+- 2026-12-02: plan written.
+- 2026-12-02: step 3 done (see table). Laptop backup verified. Cluster found 1 commit ahead and 40 behind; merged, pushed, laptop fast-forwarded. Cluster snapshot to laptop started.
+- Cluster repo path: `/project2/rohs_102/shewchuk/TF-conformation` (`ssh endeavour` works non-interactively; no jobs were running at 2026-12-02). Do not delete on the cluster without explicit user go-ahead.
